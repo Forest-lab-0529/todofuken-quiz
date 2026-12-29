@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "gokyo-quiz-361e80f0a9";
+const CACHE = "gokyo-quiz-4d2a7a35ef";
 const PRECACHE = ["./", "index.html", "manifest.json", "icon-192.png",
   "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 
