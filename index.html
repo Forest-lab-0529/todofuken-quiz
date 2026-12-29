@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>都道府県クイズ</title>
+<title>五教科＋都道府県クイズ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
@@ -94,16 +94,25 @@
   }
   .howto span{font-size:13px;font-weight:800;line-height:1.45;display:block}
 
-  .cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 20px}
-  .cat-chip{
-    display:inline-flex;align-items:center;gap:7px;background:var(--card);
-    border:2px solid var(--line);border-radius:999px;padding:7px 14px 7px 8px;
-    font-weight:800;font-size:14.5px;box-shadow:var(--shadow-sm);
+  .subject-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 6px}
+  .subject-btn{
+    display:flex;align-items:center;gap:10px;text-align:left;
+    background:var(--card);border:2.5px solid var(--line);border-radius:20px;
+    color:var(--ink);padding:15px 12px;min-height:92px;
+    box-shadow:0 4px 0 rgba(23,50,79,.10);
+    transition:transform .08s,box-shadow .08s,border-color .15s;
   }
-  .cat-chip i{
-    width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    color:#fff;font-style:normal;font-size:13px;font-weight:900;
+  .subject-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(23,50,79,.10)}
+  .subject-btn .subject-icon{
+    flex:none;width:46px;height:46px;border-radius:50%;color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Zen Maru Gothic","M PLUS Rounded 1c",sans-serif;
+    font-size:24px;font-weight:900;
   }
+  .subject-btn .subject-main{min-width:0}
+  .subject-btn .subject-name{display:block;font-size:20px;white-space:nowrap;font-weight:800;line-height:1.25}
+  .subject-btn .subject-desc{display:block;font-size:12.5px;font-weight:700;color:var(--ink-soft);line-height:1.45;margin-top:2px}
+  .subject-btn .subject-count{display:block;font-size:12px;font-weight:800;margin-top:4px}
   .start-btn{
     display:block;width:100%;border:none;border-radius:20px;
     background:linear-gradient(180deg,var(--coral),var(--coral-dark));
@@ -117,6 +126,11 @@
 
   /* ---------- quiz ---------- */
   .quiz-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .back-btn{
+    flex:none;width:42px;height:42px;border-radius:50%;border:2px solid var(--line);
+    background:var(--card);color:var(--ink-soft);display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--shadow-sm);font-size:19px;font-weight:900;
+  }
   .q-count{font-weight:800;font-size:16px;white-space:nowrap}
   .progress{flex:1;height:14px;background:var(--card);border:2px solid var(--line);border-radius:999px;overflow:hidden}
   .progress-fill{
@@ -153,6 +167,7 @@
     display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12.5px;font-weight:900;
   }
   .q-text{font-size:clamp(24px,6.4vw,32px);font-weight:800;line-height:1.55;margin:0}
+  .q-text.long{font-size:clamp(20px,5.4vw,26px)}
   .q-text .hl{color:var(--coral-dark);background:linear-gradient(transparent 62%,rgba(255,201,60,.55) 62%);padding:0 2px}
   .shape-box{
     position:relative;
@@ -168,6 +183,8 @@
   .shape-note{font-size:12px;color:var(--ink-soft);font-weight:700;margin-top:8px}
 
   .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .choices.single{grid-template-columns:1fr}
+  .choices.single .choice-btn{min-height:60px}
   .choice-btn{
     position:relative;
     display:flex;align-items:center;gap:11px;text-align:left;
@@ -296,11 +313,11 @@
   <section id="screen-start">
     <div class="hero">
       <span class="hero-badge">小学4年生向け・15問4択クイズ</span>
-      <h1>都道府県<span class="accent">クイズ</span></h1>
-      <p class="hero-sub">4つの中から選んで、集中して覚えよう！</p>
+      <h1>教科を<span class="accent">えらぼう</span></h1>
+      <p class="hero-sub">教科をタップすると15問はじまるよ！</p>
     </div>
 
-    <div class="cats" id="cat-chips"></div>
+    <div class="subject-grid" id="subject-grid"></div>
 
     <div class="howto" aria-label="遊び方">
       <div><b>1</b><span>問題を<br>読む</span></div>
@@ -308,14 +325,14 @@
       <div><b>3</b><span>解説を読んで<br>覚える</span></div>
     </div>
 
-    <button class="start-btn" id="btn-start" type="button">クイズをはじめる</button>
-    <p class="start-note">全部ミックスで15問。県庁所在地・地方分け・名産品・名所・形当てが3問ずつ出るよ。<br>名産品と名所は、各都道府県のトップ3から出題するよ。</p>
+    <p class="start-note">どの教科も15問・4択で、その場で○×と解説が出るよ。<br>問題は毎回ランダムに選ばれるから、何回でも挑戦できるよ。</p>
     <p class="credit">都道府県の輪郭：地球地図日本（国土地理院）／琵琶湖：© OpenStreetMap contributors をもとに作成</p>
   </section>
 
   <!-- ===== クイズ画面 ===== -->
   <section id="screen-quiz" hidden>
     <div class="quiz-top">
+      <button class="back-btn" id="btn-quit" type="button" aria-label="教科選択にもどる">←</button>
       <span class="q-count" id="q-count">1 / 15問目</span>
       <div class="progress" role="progressbar" aria-label="進みぐあい" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" id="progress-bar">
         <div class="progress-fill" id="progress-fill"></div>
@@ -367,7 +384,7 @@
       <div class="result-stats">
         <div class="stat"><b id="stat-correct">0</b><span>正解した問題</span></div>
         <div class="stat"><b id="stat-streak">0</b><span>最高連続正解</span></div>
-        <div class="stat"><b id="stat-best">0</b><span>ベストスコア</span></div>
+        <div class="stat"><b id="stat-best">0</b><span>この教科のベスト</span></div>
       </div>
     </div>
 
@@ -377,8 +394,8 @@
     </div>
 
     <div class="result-btns">
-      <button class="start-btn" id="btn-again" type="button">もう一度あそぶ</button>
-      <button class="ghost-btn" id="btn-top" type="button">トップにもどる</button>
+      <button class="start-btn" id="btn-again" type="button">同じ教科でもう一度</button>
+      <button class="ghost-btn" id="btn-top" type="button">教科をえらび直す</button>
     </div>
   </section>
 </main>
@@ -507,6 +524,216 @@ var CATS = {
   shape:{label:"形当て",     icon:"形", color:"#7b61b8"}
 };
 
+/* ================= 教科と問題バンク =================
+   五教科は各30問（5つの分野×6問）を用意し、毎回 各分野から3問ずつ
+   ランダムに選んで15問にする。都道府県は従来どおり自動生成する。
+   問題の形式: [分野の番号, 問題文, 正解, まちがい1, まちがい2, まちがい3, 解説] */
+var SUBJECTS = [
+  {id:"kokugo", label:"国語", icon:"国", color:"#d6455b", desc:"漢字・ことわざ",
+   cats:[
+     {label:"漢字の読み", icon:"読", color:"#d6455b"},
+     {label:"漢字の書き", icon:"書", color:"#e4572e"},
+     {label:"言葉の意味", icon:"意", color:"#d99a16"},
+     {label:"ことわざ・慣用句", icon:"言", color:"#1fa37a"},
+     {label:"言葉のきまり", icon:"文", color:"#2f7fd6"}
+   ]},
+  {id:"sansu", label:"算数", icon:"算", color:"#2f7fd6", desc:"計算・図形・分数",
+   cats:[
+     {label:"計算", icon:"計", color:"#2f7fd6"},
+     {label:"分数・小数", icon:"分", color:"#7b61b8"},
+     {label:"図形", icon:"図", color:"#1fa37a"},
+     {label:"面積・単位", icon:"単", color:"#d99a16"},
+     {label:"文章題・グラフ", icon:"問", color:"#e4572e"}
+   ]},
+  {id:"rika", label:"理科", icon:"理", color:"#1fa37a", desc:"生き物・電気・星",
+   cats:[
+     {label:"生き物", icon:"生", color:"#1fa37a"},
+     {label:"天気と水", icon:"天", color:"#2f9db8"},
+     {label:"電気のはたらき", icon:"電", color:"#d99a16"},
+     {label:"物の温まり方・水の姿", icon:"物", color:"#e4572e"},
+     {label:"月と星", icon:"星", color:"#7b61b8"}
+   ]},
+  {id:"shakai", label:"社会", icon:"社", color:"#d99a16", desc:"地図・くらし・安全",
+   cats:[
+     {label:"地図・方位", icon:"地", color:"#d99a16"},
+     {label:"水とごみ", icon:"水", color:"#2f9db8"},
+     {label:"安全なくらし", icon:"安", color:"#d6455b"},
+     {label:"自然災害", icon:"災", color:"#e4572e"},
+     {label:"伝統・産業", icon:"伝", color:"#c86b98"}
+   ]},
+  {id:"eigo", label:"英語", icon:"英", color:"#7b61b8", desc:"単語・会話・文",
+   cats:[
+     {label:"単語", icon:"語", color:"#7b61b8"},
+     {label:"動物・食べ物", icon:"動", color:"#1fa37a"},
+     {label:"あいさつ・会話", icon:"話", color:"#d6455b"},
+     {label:"動作・できること", icon:"動", color:"#2f7fd6"},
+     {label:"かんたんな文", icon:"文", color:"#d99a16"}
+   ]},
+  {id:"pref", label:"都道府県", icon:"県", color:"#2f9db8", desc:"名産・名所・形当て", cats:null}
+];
+var BANKS = {
+kokugo: [
+[0,"「<span class='hl'>希望</span>」の読み方は？","きぼう","きもう","ぎぼう","きぼお","「希」は「き」、「望」は「ぼう」と読むよ。"],
+[0,"「<span class='hl'>努力</span>」の読み方は？","どりょく","どりき","とりょく","どりょっ","「努」は「ど」、「力」は「りょく」と読むよ。"],
+[0,"「<span class='hl'>観察</span>」の読み方は？","かんさつ","かんざつ","がんさつ","かんさち","「観」は「かん」、「察」は「さつ」と読むよ。"],
+[0,"「<span class='hl'>信号</span>」の読み方は？","しんごう","しんこう","じんごう","しんごお","「信」は「しん」、「号」は「ごう」と読むよ。"],
+[0,"「<span class='hl'>健康</span>」の読み方は？","けんこう","けんごう","げんこう","けんきょう","「健」は「けん」、「康」は「こう」と読むよ。"],
+[0,"「<span class='hl'>競争</span>」の読み方は？","きょうそう","きょうぞう","ぎょうそう","きょそう","「競」は「きょう」、「争」は「そう」と読むよ。"],
+[1,"「<span class='hl'>じゅんばん</span>」を漢字で書くと？","順番","順反","巡番","順盤","「順」は「じゅん」、「番」は「ばん」と読むよ。"],
+[1,"「<span class='hl'>せいちょう</span>」を漢字で書くと？","成長","成張","生長","成調","「成」は「せい」、「長」は「ちょう」と読むよ。"],
+[1,"「<span class='hl'>きろく</span>」を漢字で書くと？","記録","記緑","起録","気録","「記」は「き」、「録」は「ろく」と読むよ。"],
+[1,"「<span class='hl'>ほうほう</span>」を漢字で書くと？","方法","法法","方宝","放法","「方」は「ほう」、「法」も「ほう」と読むよ。"],
+[1,"「<span class='hl'>きょうりょく</span>」を漢字で書くと？","協力","強力","協緑","共力","「協」は「きょう」、「力」は「りょく」と読むよ。"],
+[1,"「<span class='hl'>りゆう</span>」を漢字で書くと？","理由","理勇","利由","理油","「理」は「り」、「由」は「ゆう」と読むよ。"],
+[2,"「<span class='hl'>うれしくてたまらない</span>」気持ちに近いのは？","大喜びしている","眠くてたまらない","怒っている","さびしくて泣きたい","「たまらない」は、気持ちが強くてがまんできない様子だよ。"],
+[2,"「<span class='hl'>あわてて</span>走る」とは、どんな様子？","急いで、落ち着かずに走る","ゆっくり走る","楽しそうに走る","静かに走る","「あわてる」は、急いで落ち着きがなくなることだよ。"],
+[2,"「<span class='hl'>めずらしい</span>」の反対の意味の言葉は？","ありふれた","大きな","新しい","きれいな","「ありふれた」は、どこにでもあってめずらしくない様子だよ。"],
+[2,"「<span class='hl'>努力する</span>」とは、どうすること？","一生けんめいにがんばる","ゆっくり休む","あきらめる","すっかり忘れる","「努力」は、目標に向かってがんばることだよ。"],
+[2,"「<span class='hl'>ていねい</span>に書く」とは、どんな書き方？","心をこめて、きちんと書く","速く、雑に書く","大きく書く","短く書く","「ていねい」は、心をこめてきちんと行う様子だよ。"],
+[2,"「<span class='hl'>そっと</span>置く」とは、どんな置き方？","音を立てないように静かに置く","力いっぱい置く","高い所に置く","急いで投げるように置く","「そっと」は、静かに、やさしく行う様子だよ。"],
+[3,"ことわざ「<span class='hl'>猿も木から落ちる</span>」の意味は？","得意な人でも失敗することがある","猿は木登りが下手だ","木に登ると危ない","失敗したらあきらめる","木登りが得意な猿でも落ちることがある、という意味だよ。"],
+[3,"ことわざ「<span class='hl'>ちりも積もれば山となる</span>」の意味は？","小さなことも集まれば大きくなる","ちりは山に捨てる","山はちりでできている","小さいことは気にしない","少しずつの積み重ねが大事だ、という意味だよ。"],
+[3,"ことわざ「<span class='hl'>石の上にも三年</span>」の意味は？","がまんして続ければ成しとげられる","石の上で三年ねる","三年たてば石が温まる","石は三年でこわれる","冷たい石でも、長く座れば温まる。ねばり強さが大事だよ。"],
+[3,"ことわざ「<span class='hl'>花より団子</span>」の意味は？","見た目より、実際に役立つものを選ぶ","花より団子がきれいだ","団子は花の上に置く","お花見では団子を食べる","きれいな花より、おなかがふくれる団子、という意味だよ。"],
+[3,"慣用句「<span class='hl'>頭をひねる</span>」の意味は？","よく考える","頭を回す","首が痛い","すぐに答える","難しい問題を一生けんめい考える様子だよ。"],
+[3,"慣用句「<span class='hl'>口が軽い</span>」の意味は？","思ったことや秘密をすぐ話してしまう","食べるのが速い","声が小さい","うそをつく","話してはいけないことも、すぐ言ってしまう様子だよ。"],
+[4,"「<span class='hl'>犬が</span>庭を走る。」の主語は？","犬が","庭を","走る","犬が庭を","主語は「何が・だれが」にあたる言葉だよ。"],
+[4,"「大きな山が<span class='hl'>見える</span>。」の述語は？","見える","大きな","山が","大きな山","述語は「どうする・どんなだ」にあたる言葉だよ。"],
+[4,"「<span class='hl'>赤い</span>花がさいた。」で「花」をくわしくしている言葉は？","赤い","花が","さいた","赤い花が","「赤い」は、どんな花かをくわしく説明しているよ。"],
+[4,"雨が降った。<span class='hl'>＿＿</span>、試合は中止になった。入る言葉は？","そのため","しかし","たとえば","それとも","前の文が理由で、後の文が結果になるときは「そのため」だよ。"],
+[4,"自分の近くにある本を指して言うときは？","この本","その本","あの本","どの本","話す人の近くは「この」、相手の近くは「その」、遠くは「あの」だよ。"],
+[4,"「本<span class='hl'>を</span>読む」の「を」と同じ使い方の文は？","ご飯を食べる","学校へ行く","友だちと遊ぶ","朝に起きる","「を」は、動作の対象を表すときに使うよ。"]
+],
+sansu: [
+[0,"<span class='hl'>356＋478</span> はいくつ？","834","824","844","734","356＋400＝756、756＋78＝834だよ。"],
+[0,"<span class='hl'>1000－637</span> はいくつ？","363","373","463","353","1000－600＝400、400－37＝363だよ。"],
+[0,"<span class='hl'>24×15</span> はいくつ？","360","340","300","240","24×10＝240、24×5＝120、合わせて360だよ。"],
+[0,"<span class='hl'>735÷7</span> はいくつ？","105","15","115","100","7×105＝735になるよ。"],
+[0,"<span class='hl'>25×4×7</span> はいくつ？","700","100","175","28","25×4＝100を先に計算すると、100×7＝700だよ。"],
+[0,"<span class='hl'>1億を10個</span>集めた数はいくつ？","10億","1億","100億","10万","1億×10＝10億だよ。"],
+[1,"<span class='hl'>0.7</span> は、1を10等分した何個分？","7個分","0.7個分","70個分","1個分","0.1が7個で0.7になるよ。"],
+[1,"<span class='hl'>3/10＋4/10</span> はいくつ？","7/10","7/20","1/10","12/10","分母はそのままで、分子どうしをたすよ。"],
+[1,"<span class='hl'>1－2/5</span> はいくつ？","3/5","2/5","1/5","3/10","1は5/5だから、5/5－2/5＝3/5だよ。"],
+[1,"<span class='hl'>0.25＋0.5</span> はいくつ？","0.75","0.30","0.80","1.25","0.5は0.50と同じ。0.25＋0.50＝0.75だよ。"],
+[1,"<span class='hl'>2.4</span> は、0.1が何個分？","24個分","2.4個分","4個分","240個分","2は0.1が20個、0.4は4個で、合わせて24個だよ。"],
+[1,"<span class='hl'>5/6</span> と <span class='hl'>4/6</span>、大きいのはどちら？","5/6","4/6","同じ大きさ","比べられない","分母が同じ分数は、分子が大きいほうが大きいよ。"],
+[2,"<span class='hl'>直角</span>は何度？","90度","45度","180度","360度","直角は90度だよ。"],
+[2,"まっすぐな線が作る角は何度？","180度","90度","360度","270度","一直線の角は180度だよ。"],
+[2,"時計が<span class='hl'>3時ちょうど</span>のとき、長針と短針の間の角は何度？","90度","60度","180度","30度","3時の針は直角になるから90度だよ。"],
+[2,"一組の向かい合う辺が平行な四角形は？","台形","平行四辺形","ひし形","正方形","一組だけ平行なのが台形、二組とも平行なのが平行四辺形だよ。"],
+[2,"平行四辺形の<span class='hl'>向かい合う辺</span>の長さは？","等しい","いつもちがう","上が長い","下が長い","平行四辺形は、向かい合う辺の長さが等しいよ。"],
+[2,"ひし形の<span class='hl'>4つの辺</span>の長さは？","すべて等しい","向かい合う辺だけ等しい","すべてちがう","2つだけ等しい","ひし形は、4つの辺の長さがすべて等しい四角形だよ。"],
+[3,"たて4cm、横7cmの長方形の面積は？","28cm²","11cm²","22cm²","24cm²","長方形の面積は、たて×横＝4×7＝28cm²だよ。"],
+[3,"1辺が5cmの正方形の面積は？","25cm²","20cm²","10cm²","5cm²","正方形の面積は、1辺×1辺＝5×5＝25cm²だよ。"],
+[3,"<span class='hl'>1m²</span> は、1辺が何mの正方形の面積？","1m","10m","100m","2m","1m²は、1辺が1mの正方形の面積だよ。"],
+[3,"<span class='hl'>3L</span> は何mL？","3000mL","300mL","30mL","30000mL","1L＝1000mLだから、3L＝3000mLだよ。"],
+[3,"<span class='hl'>2500g</span> は何kg何g？","2kg500g","25kg","2kg50g","250kg","1000g＝1kgだから、2500g＝2kg500gだよ。"],
+[3,"<span class='hl'>2.5km</span> は何m？","2500m","250m","25m","2050m","1km＝1000mだから、2.5km＝2500mだよ。"],
+[4,"1個120円のあめを5個買うと、代金はいくら？","600円","125円","500円","620円","120×5＝600円だよ。"],
+[4,"48個のクッキーを6人で同じ数ずつ分けると、1人何個？","8個","6個","7個","9個","48÷6＝8個だよ。"],
+[4,"折れ線グラフの線が<span class='hl'>右上がり</span>になっているとき、数はどうなっている？","増えている","減っている","変わっていない","分からない","右上がりは増えている、右下がりは減っている様子だよ。"],
+[4,"386を四捨五入して、<span class='hl'>百の位まで</span>の概数にすると？","400","390","300","386","十の位の8を四捨五入すると、400になるよ。"],
+[4,"<span class='hl'>□＋17＝45</span> の□に入る数は？","28","62","27","32","45－17＝28だよ。"],
+[4,"正方形の1辺が1cm長くなると、まわりの長さは何cm長くなる？","4cm","1cm","2cm","8cm","辺は4つあるから、1cm×4＝4cm長くなるよ。"]
+],
+rika: [
+[0,"カブトムシの成虫が活発に活動するのは、主に何の季節？","夏","春","秋","冬","カブトムシの成虫は、夏に木の汁を吸って活動するよ。"],
+[0,"冬のサクラの木の様子は？","葉が落ちている","花が満開だ","実がたくさんなる","新しい芽が大きく育つ","サクラは冬に葉を落とし、春に花を咲かせるよ。"],
+[0,"人の腕を曲げたり伸ばしたりできるのは、何のはたらき？","骨と筋肉","骨だけ","筋肉だけ","皮ふだけ","骨が支えになり、筋肉が縮んで腕を動かすよ。"],
+[0,"昆虫の足は何本？","6本","4本","8本","10本","昆虫の足は6本で、胸についているよ。"],
+[0,"昆虫の体は、3つの部分に分かれている。正しいのは？","頭・胸・腹","頭・首・胴","頭・背・腹","顔・胸・足","昆虫の体は、頭・胸・腹の3つに分かれているよ。"],
+[0,"植物の種から芽が出ることを何という？","発芽","開花","結実","落葉","種から芽が出ることを発芽というよ。"],
+[1,"雨水は、地面をどのように流れる？","高い所から低い所へ流れる","低い所から高い所へ流れる","いつもまっすぐ流れる","流れないでたまるだけ","水は高い所から低い所へ流れるよ。"],
+[1,"晴れた日に水たまりが少しずつ減るのはなぜ？","水が蒸発して空気中に出ていくから","水が地面に全部しみこむから","太陽が水を吸うから","風が水を運ぶから","水は蒸発して、水蒸気になって空気中に出ていくよ。"],
+[1,"気温をはかるときに正しいのは？","日光が直接当たらない場所ではかる","日光がよく当たる場所ではかる","地面に温度計を置く","手で持ってはかる","気温は、日かげで風通しのよい場所ではかるよ。"],
+[1,"空のほとんどが雲でおおわれているときの天気は？","くもり","快晴","晴れ","雪","雲が多いときは「くもり」とするよ。"],
+[1,"冷えたコップの外側に水滴がつくのはなぜ？","空気中の水蒸気が冷やされて水になるから","コップの中の水がしみ出るから","コップが汗をかくから","空気が水に変わるから","空気中の水蒸気が冷やされると、水滴になるよ。"],
+[1,"水を熱して沸騰したときに出る泡の中身は？","水蒸気","空気","酸素","煙","沸騰の泡は、水が気体になった水蒸気だよ。"],
+[2,"乾電池の向きを逆にすると、モーターはどうなる？","回る向きが逆になる","回る速さだけが変わる","止まってしまう","音が出るようになる","電流の向きが逆になると、モーターの回る向きも逆になるよ。"],
+[2,"乾電池2個を直列につなぐと、モーターはどうなる？","1個のときより速く回る","1個のときより遅く回る","回らなくなる","向きが逆になる","直列にすると電流が大きくなり、モーターは速く回るよ。"],
+[2,"豆電球をもっと明るくするには？","乾電池を直列に増やす","導線を長くする","乾電池を逆向きにする","豆電球を増やす","直列に電池を増やすと電流が大きくなり、明るくなるよ。"],
+[2,"電気が流れる道すじが輪のようにつながったものを何という？","回路","電線","電池","スイッチ","電気の通り道がつながった輪を回路というよ。"],
+[2,"光電池に光を当てると、どうなる？","電気を作る","水を作る","音を出す","磁石になる","光電池は、光を受けて電気を作るよ。"],
+[2,"光電池に当てる光を強くすると、モーターはどうなる？","速く回る","遅く回る","逆に回る","止まる","光が強いほど、作られる電気が大きくなるよ。"],
+[3,"金属の棒の端を熱すると、熱はどのように伝わる？","熱した所に近い所から順に伝わる","遠い所から先に伝わる","全体が同時に温まる","伝わらない","金属は、熱した所から順に熱が伝わるよ。"],
+[3,"水を下から熱すると、温まった水はどう動く？","上へ動く","下へ動く","動かない","横へだけ動く","温まった水は上へ動き、水全体が温まるよ。"],
+[3,"空気を温めると、体積はどうなる？","大きくなる","小さくなる","変わらない","なくなる","空気は温めると体積が大きくなり、冷やすと小さくなるよ。"],
+[3,"水は冷やしていくと、何度で凍り始める？","0度","10度","マイナス10度","100度","水は0度で凍り始めて、氷になるよ。"],
+[3,"同じ量の水が凍って氷になると、体積はどうなる？","大きくなる","小さくなる","変わらない","半分になる","水は凍ると体積が大きくなるよ。"],
+[3,"金属・水・空気の中で、一番熱が伝わりやすいのは？","金属","水","空気","どれも同じ","金属は、水や空気より熱が伝わりやすいよ。"],
+[4,"月は、どの方角から上ってくる？","東","西","南","北","月も太陽と同じように、東から上って西へ沈むよ。"],
+[4,"星は、時間がたつと空をどのように動いて見える？","東から西へ動く","西から東へ動く","南から北へ動く","動かない","星は東から西へ動いて見えるよ。"],
+[4,"北斗七星は、何という星座の一部？","おおぐま座","オリオン座","はくちょう座","さそり座","北斗七星は、おおぐま座の一部だよ。"],
+[4,"夏の大三角を作る星の一つは？","ベガ","北極星","アンタレス","シリウス","夏の大三角は、ベガ・アルタイル・デネブで作られるよ。"],
+[4,"北極星は、空のどの方角に見える？","北","東","南","西","北極星は北の空にあって、ほとんど動かないよ。"],
+[4,"星座早見盤を使うとき、まず合わせるのは？","見たい月日と時刻","自分の名前","天気","気温","月日と時刻を合わせると、そのときの星空が分かるよ。"]
+],
+shakai: [
+[0,"地図記号「文」が表すものは？","学校","図書館","市役所","病院","「文」の地図記号は学校を表すよ。"],
+[0,"鳥居の形の地図記号が表すものは？","神社","お寺","城","公園","鳥居の形の記号は神社を表すよ。"],
+[0,"北を向いて立ったとき、右手の方向は？","東","西","南","北","北を向くと、右が東、左が西、後ろが南だよ。"],
+[0,"地図で、実際の土地を小さく表す割合を何という？","縮尺","方位","等高線","凡例","実際の長さをどれくらい小さくしたかが縮尺だよ。"],
+[0,"土地の高さが同じ所を結んだ線を何という？","等高線","国道","県境","海岸線","等高線を見ると、土地の高さや山の形が分かるよ。"],
+[0,"日本の都道府県は、全部でいくつ？","47","43","50","37","1都1道2府43県で、合わせて47だよ。"],
+[1,"水道の水は、どこできれいにされる？","浄水場","下水処理場","清掃工場","ダム","川などの水は、浄水場できれいにされて家に届くよ。"],
+[1,"ダムの大切な役割の一つは？","水をためて、必要なときに流す","電気をためる","ごみを燃やす","魚を育てる","ダムは水をため、洪水を防いだり水を供給したりするよ。"],
+[1,"ごみを分別する一番の目的は？","資源を再利用できるようにするため","ごみを重くするため","収集車を速くするため","においを強くするため","分けて出すと、リサイクルしやすくなるよ。"],
+[1,"燃えるごみは、どこで処理される？","清掃工場","浄水場","下水処理場","リサイクル工場だけ","燃えるごみは清掃工場で燃やされるよ。"],
+[1,"家から出た汚れた水は、どこできれいにされる？","下水処理場","浄水場","清掃工場","ダム","下水は下水処理場できれいにされて、川や海に流されるよ。"],
+[1,"水を大切に使う工夫として正しいのは？","使わないときは蛇口を閉める","水を出しっぱなしにする","お風呂の水を毎日捨てる","歯みがき中も水を流し続ける","こまめに蛇口を閉めると、水を節約できるよ。"],
+[2,"事件や事故で警察に電話するときの番号は？","110番","119番","117番","104番","警察は110番だよ。"],
+[2,"火事や救急で電話するときの番号は？","119番","110番","118番","177番","消防・救急は119番だよ。"],
+[2,"消防署の仕事は？","火事を消したり、けが人を運んだりする","事件を調べる","水道を直す","ごみを集める","消防署は、消火や救急の仕事をしているよ。"],
+[2,"警察の仕事は？","事故や事件から人々を守る","火事を消す","水をきれいにする","道路を作る","警察は、交通整理や事件の捜査などをしているよ。"],
+[2,"災害のときに逃げる場所として決められている所を何という？","避難所","浄水場","消防署","市役所だけ","学校などが避難所に指定されていることが多いよ。"],
+[2,"災害の危険な場所や避難場所を示した地図を何という？","ハザードマップ","縮尺図","路線図","天気図","ハザードマップで、家の周りの危険を確認できるよ。"],
+[3,"地震で強く揺れたら、まずどうする？","机の下などで頭を守る","すぐに外へ走り出す","エレベーターに乗る","窓の近くに立つ","落ちてくる物から頭を守ることが大切だよ。"],
+[3,"津波警報が出たら、どうする？","高い所へすぐに逃げる","海の様子を見に行く","川の近くで待つ","家の中で待つ","津波は速く来るから、すぐに高い所へ逃げるよ。"],
+[3,"大雨で川の水が増えたとき、正しい行動は？","川に近づかない","川の様子を見に行く","橋の上で遊ぶ","川で泳ぐ","増水した川は危険だから、近づかないよ。"],
+[3,"火山が噴火したときに降ってくるものは？","火山灰","雪","砂糖","花粉だけ","噴火では、火山灰や石が降ってくることがあるよ。"],
+[3,"防災倉庫に備えてあるものは？","水や食料","おもちゃ","教科書","花火","災害に備えて、水・食料・毛布などが用意されているよ。"],
+[3,"自分の身を自分で守ることを何という？","自助","共助","公助","互助","自分で守るのが自助、地域で助け合うのが共助だよ。"],
+[4,"その地域で昔から盛んな産業を何という？","地場産業","観光業だけ","農業だけ","漁業だけ","地元の材料や技術を生かした産業を地場産業というよ。"],
+[4,"昔からの技術で作られる、地域の品物を何という？","伝統工芸品","輸入品","日用品だけ","特産品だけ","長い歴史の中で受け継がれてきた品物だよ。"],
+[4,"地域の祭りを大切に守る理由は？","地域の歴史や文化を伝えるため","にぎやかにするためだけ","お金もうけのためだけ","休みを増やすため","祭りには、地域の歴史や人々の願いが込められているよ。"],
+[4,"観光地に多くの人が来てもらうための工夫は？","案内板を分かりやすくしたり、行事を開いたりする","道を分かりにくくする","店を閉める","案内をなくす","訪れる人が楽しめる工夫が、観光を盛んにするよ。"],
+[4,"野菜や果物が一番おいしく、多く取れる時期を何という？","旬","収穫祭","種まき","出荷","旬の食べ物は、おいしくて栄養も多いよ。"],
+[4,"世界のみんなで守る大切な文化や自然を何という？","世界遺産","国宝だけ","天然記念物だけ","名所","世界遺産は、人類みんなの宝物として守られているよ。"]
+],
+eigo: [
+[0,"<span class='hl'>red</span> は何色？","赤","青","緑","黄色","red は「赤」だよ。blue は青、green は緑だよ。"],
+[0,"<span class='hl'>book</span> は何？","本","かばん","いす","ペン","book は「本」だよ。"],
+[0,"<span class='hl'>seven</span> はいくつ？","7","5","9","10","seven は「7」だよ。five は5、nine は9だよ。"],
+[0,"<span class='hl'>chair</span> は何？","いす","つくえ","ドア","まど","chair は「いす」、desk は「つくえ」だよ。"],
+[0,"<span class='hl'>blue</span> は何色？","青","赤","黒","白","blue は「青」だよ。"],
+[0,"<span class='hl'>apple</span> は何？","りんご","みかん","バナナ","ぶどう","apple は「りんご」だよ。"],
+[1,"<span class='hl'>cat</span> は何の動物？","ねこ","いぬ","とり","うさぎ","cat は「ねこ」、dog は「いぬ」だよ。"],
+[1,"<span class='hl'>banana</span> は何？","バナナ","りんご","いちご","もも","banana は「バナナ」だよ。"],
+[1,"<span class='hl'>milk</span> は何？","牛乳","水","ジュース","お茶","milk は「牛乳」だよ。"],
+[1,"<span class='hl'>bird</span> は何の動物？","とり","さかな","ねこ","かえる","bird は「とり」、fish は「さかな」だよ。"],
+[1,"<span class='hl'>egg</span> は何？","たまご","パン","ご飯","チーズ","egg は「たまご」だよ。"],
+[1,"<span class='hl'>dog</span> は何の動物？","いぬ","ねこ","うま","ぶた","dog は「いぬ」だよ。"],
+[2,"<span class='hl'>Hello.</span> の意味は？","こんにちは","ありがとう","さようなら","おはよう","Hello. は「こんにちは」というあいさつだよ。"],
+[2,"<span class='hl'>Thank you.</span> の意味は？","ありがとう","ごめんなさい","お願いします","どういたしまして","Thank you. は「ありがとう」だよ。"],
+[2,"<span class='hl'>Good morning.</span> の意味は？","おはよう","こんばんは","おやすみ","さようなら","Good morning. は朝のあいさつ「おはよう」だよ。"],
+[2,"「<span class='hl'>How are you?</span>」と聞かれたら、答えは？","I'm fine.","Thank you.","Goodbye.","My name is Ken.","How are you? は「元気ですか」、I'm fine. は「元気です」だよ。"],
+[2,"「<span class='hl'>What's your name?</span>」と聞かれたら、答えは？","My name is Ken.","I'm fine.","Yes, I do.","It's seven.","What's your name? は名前を聞く言い方だよ。"],
+[2,"<span class='hl'>Goodbye.</span> の意味は？","さようなら","こんにちは","ありがとう","おはよう","Goodbye. は「さようなら」だよ。"],
+[3,"<span class='hl'>run</span> はどんな動き？","走る","泳ぐ","歌う","跳ぶ","run は「走る」、swim は「泳ぐ」だよ。"],
+[3,"<span class='hl'>swim</span> はどんな動き？","泳ぐ","走る","踊る","歩く","swim は「泳ぐ」だよ。"],
+[3,"<span class='hl'>sing</span> はどんな動き？","歌う","読む","書く","聞く","sing は「歌う」だよ。"],
+[3,"「<span class='hl'>I can jump.</span>」の意味は？","私は跳ぶことができる","私は走ることができる","私は泳ぐことができる","私は歌うことができる","I can 〜. は「私は〜できる」という言い方だよ。"],
+[3,"「<span class='hl'>Do you like soccer?</span>」と聞かれて、好きなときの答えは？","Yes, I do.","No, I don't.","I'm fine.","Thank you.","Do you like 〜? には Yes, I do. / No, I don't. で答えるよ。"],
+[3,"「<span class='hl'>Let's play.</span>」の意味は？","一緒に遊ぼう","一緒に食べよう","一緒に寝よう","一緒に勉強しよう","Let's 〜. は「一緒に〜しよう」という言い方だよ。"],
+[4,"「<span class='hl'>This is a pen.</span>」の意味は？","これはペンです","あれはペンです","これは本です","ペンを持っています","This is 〜. は「これは〜です」という言い方だよ。"],
+[4,"「<span class='hl'>I like apples.</span>」の意味は？","私はりんごが好きです","私はりんごを持っています","私はりんごを食べます","私はりんごがほしいです","I like 〜. は「私は〜が好きです」だよ。"],
+[4,"「<span class='hl'>How many dogs?</span>」と聞かれたら、何を答える？","犬の数","犬の名前","犬の色","犬の大きさ","How many 〜? は数を聞く言い方だよ。"],
+[4,"「<span class='hl'>What time is it?</span>」と聞かれたら、何を答える？","今の時刻","今日の天気","自分の名前","好きな食べ物","What time is it? は時刻を聞く言い方だよ。"],
+[4,"「<span class='hl'>Do you have a pen?</span>」の意味は？","ペンを持っていますか","ペンが好きですか","ペンはどこですか","ペンがほしいですか","Do you have 〜? は「〜を持っていますか」だよ。"],
+[4,"「<span class='hl'>I want a banana.</span>」の意味は？","私はバナナがほしいです","私はバナナが好きです","私はバナナを持っています","私はバナナを食べます","I want 〜. は「私は〜がほしいです」だよ。"]
+]
+};
+
 /* ================= ユーティリティ ================= */
 function shuffle(a){
   a = a.slice();
@@ -527,10 +754,20 @@ var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matche
 
 /* ================= スタート画面 ================= */
 (function buildStart(){
-  $("cat-chips").innerHTML = Object.keys(CATS).map(function(k){
-    var c = CATS[k];
-    return '<span class="cat-chip"><i style="background:'+c.color+'">'+c.icon+"</i>"+c.label+"</span>";
+  $("subject-grid").innerHTML = SUBJECTS.map(function(s){
+    return '<button type="button" class="subject-btn" data-subject="'+s.id+'" aria-label="'+
+      esc(s.label)+'のクイズをはじめる">'+
+      '<span class="subject-icon" style="background:'+s.color+'">'+s.icon+"</span>"+
+      '<span class="subject-main">'+
+        '<span class="subject-name">'+esc(s.label)+"</span>"+
+        '<span class="subject-desc">'+esc(s.desc)+"</span>"+
+        '<span class="subject-count" style="color:'+s.color+'">15問・4択</span>'+
+      "</span>"+
+    "</button>";
   }).join("");
+  Array.prototype.forEach.call($("subject-grid").querySelectorAll(".subject-btn"), function(btn){
+    btn.addEventListener("click", function(){ startQuiz(btn.getAttribute("data-subject")); });
+  });
 })();
 
 /* ================= 音 ================= */
@@ -638,7 +875,7 @@ function makeQuestion(cat, pref){
   }
   return q;
 }
-function buildQuiz(){
+function buildPrefQuiz(){
   /* 5カテゴリ×3問 = 15問。都道府県は重ならないように選ぶ */
   var cats = shuffle(["cap","cap","cap","reg","reg","reg","food","food","food","spot","spot","spot","shape","shape","shape"]);
   var used = {};
@@ -660,9 +897,35 @@ function buildQuiz(){
     return makeQuestion(cat, pref);
   });
 }
+function buildSubjectQuiz(subjectId){
+  /* 5つの分野から3問ずつランダムに選んで15問にする */
+  var bank = BANKS[subjectId];
+  var picked = [];
+  for(var c=0;c<5;c++){
+    var inCat = bank.filter(function(item){ return item[0] === c; });
+    picked = picked.concat(shuffle(inCat).slice(0,3));
+  }
+  return shuffle(picked).map(function(item){
+    var choices = shuffle([
+      {label:item[2], kana:"", correct:true},
+      {label:item[3], kana:"", correct:false},
+      {label:item[4], kana:"", correct:false},
+      {label:item[5], kana:"", correct:false}
+    ]);
+    return {cat:item[0], text:item[1], choices:choices, answer:item[2], explain:item[6]};
+  });
+}
+function subjectOf(id){
+  for(var i=0;i<SUBJECTS.length;i++){
+    if(SUBJECTS[i].id === id) return SUBJECTS[i];
+  }
+  return SUBJECTS[0];
+}
 
 /* ================= ゲーム進行 ================= */
-var quiz = [], idx = 0, score = 0, streak = 0, bestStreak = 0, bestScore = 0, results = [];
+var quiz = [], idx = 0, score = 0, streak = 0, bestStreak = 0, results = [];
+var currentSubject = "pref";
+var bestScores = {};
 
 function show(id){
   ["screen-start","screen-quiz","screen-result"].forEach(function(s){
@@ -670,8 +933,9 @@ function show(id){
   });
   window.scrollTo(0,0);
 }
-function startQuiz(){
-  quiz = buildQuiz();
+function startQuiz(subjectId){
+  if(typeof subjectId === "string") currentSubject = subjectId;
+  quiz = currentSubject === "pref" ? buildPrefQuiz() : buildSubjectQuiz(currentSubject);
   idx = 0; score = 0; streak = 0; bestStreak = 0; results = [];
   show("screen-quiz");
   renderQuestion();
@@ -688,10 +952,11 @@ var answered = false;
 var LETTERS = ["A","B","C","D"];
 function renderQuestion(){
   var q = quiz[idx];
-  var cat = CATS[q.cat];
+  var subject = subjectOf(currentSubject);
+  var cat = currentSubject === "pref" ? CATS[q.cat] : subject.cats[q.cat];
   answered = false;
   $("feedback").hidden = true;
-  $("q-count").textContent = (idx+1) + " / 15問目";
+  $("q-count").textContent = subject.label + " " + (idx+1) + "/15";
   $("progress-fill").style.width = (idx/15*100) + "%";
   $("progress-bar").setAttribute("aria-valuenow", idx);
   $("score-now").textContent = score;
@@ -700,12 +965,16 @@ function renderQuestion(){
   $("q-badge-icon").textContent = cat.icon;
   $("q-badge-label").textContent = cat.label;
   $("q-text").innerHTML = q.text;
-  if(q.cat === "shape"){
+  $("q-text").className = "q-text" +
+    (q.text.replace(/<[^>]+>/g,"").length > 34 ? " long" : "");
+  if(currentSubject === "pref" && q.cat === "shape"){
     $("shape-svg").innerHTML = shapeSVG(q.pref);
     $("shape-box").hidden = false;
   }else{
     $("shape-box").hidden = true;
   }
+  var longChoice = q.choices.some(function(c){ return c.label.length > 13; });
+  $("choices").className = "choices" + (longChoice ? " single" : "");
   $("choices").innerHTML = q.choices.map(function(c, i){
     return '<button type="button" class="choice-btn" data-i="'+i+'" aria-label="'+
       LETTERS[i]+"："+esc(c.label)+'">'+
@@ -777,7 +1046,8 @@ function nextQuestion(){
   else{ idx++; renderQuestion(); window.scrollTo(0,0); }
 }
 function showResult(){
-  if(score > bestScore) bestScore = score;
+  var subject = subjectOf(currentSubject);
+  if(score > (bestScores[currentSubject] || 0)) bestScores[currentSubject] = score;
   show("screen-result");
   $("result-score").textContent = score;
   var stars = score >= 14 ? 5 : score >= 11 ? 4 : score >= 8 ? 3 : score >= 5 ? 2 : 1;
@@ -785,18 +1055,18 @@ function showResult(){
   for(var i=0;i<5;i++) starHtml += i < stars ? "★" : '<span class="off">★</span>';
   $("result-stars").innerHTML = starHtml;
   $("result-msg").textContent =
-    score === 15 ? "全問正解！都道府県マスターだね！" :
+    score === 15 ? "全問正解！" + subject.label + "マスターだね！" :
     score >= 12 ? "すごい！あと少しで全問正解だよ。" :
     score >= 9  ? "よくできました！まちがえた問題を覚えるともっと伸びるよ。" :
     score >= 6  ? "いい調子！まちがえたところを復習してみよう。" :
                   "まずは答え合わせを見て、もう一度挑戦してみよう！";
   $("stat-correct").textContent = score + "問";
   $("stat-streak").textContent = bestStreak + "問";
-  $("stat-best").textContent = bestScore + "問";
+  $("stat-best").textContent = (bestScores[currentSubject] || 0) + "問";
 
   $("review-list").innerHTML = results.map(function(r, i){
     var plainQ = r.q.text.replace(/<[^>]+>/g,"");
-    if(r.q.cat === "shape") plainQ = "形当て：この形の都道府県はどれ？";
+    if(currentSubject === "pref" && r.q.cat === "shape") plainQ = "形当て：この形の都道府県はどれ？";
     return '<div class="review-item">'+
       '<div class="review-head">'+
         '<span class="review-mark '+(r.ok?"ok":"ng")+'">'+(r.ok?"○":"×")+"</span>"+
@@ -812,9 +1082,9 @@ function showResult(){
 }
 
 $("btn-next").addEventListener("click", nextQuestion);
-$("btn-start").addEventListener("click", startQuiz);
-$("btn-again").addEventListener("click", startQuiz);
+$("btn-again").addEventListener("click", function(){ startQuiz(); });
 $("btn-top").addEventListener("click", function(){ show("screen-start"); });
+$("btn-quit").addEventListener("click", function(){ show("screen-start"); });
 </script>
 </body>
 </html>
