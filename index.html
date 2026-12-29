@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>都道府県クイズ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#eaf4ff;
+    --bg-dot:#cfe4fb;
+    --card:#ffffff;
+    --card-soft:#f4f9ff;
+    --ink:#17324f;
+    --ink-soft:#4d6a86;
+    --line:#d7e6f5;
+    --coral:#ff6b5e;
+    --coral-dark:#e04a3e;
+    --sun:#ffc93c;
+    --green:#1fa37a;
+    --green-bg:#e2f6ee;
+    --red:#e5484d;
+    --red-bg:#fdecec;
+    --blue:#2f7fd6;
+    --shadow:0 10px 28px rgba(23,50,79,.14);
+    --shadow-sm:0 4px 14px rgba(23,50,79,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1b2e;
+      --bg-dot:#16304f;
+      --card:#16283f;
+      --card-soft:#1b3049;
+      --ink:#eef6ff;
+      --ink-soft:#a9c2da;
+      --line:#2a4562;
+      --coral:#ff7a6e;
+      --coral-dark:#ff6b5e;
+      --sun:#ffd25e;
+      --green:#35c48d;
+      --green-bg:#123a2c;
+      --red:#ff7a7e;
+      --red-bg:#452227;
+      --blue:#5ea8ec;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+      --shadow-sm:0 4px 14px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+    background:
+      radial-gradient(var(--bg-dot) 1.6px, transparent 1.7px) 0 0/22px 22px,
+      linear-gradient(180deg,var(--bg),var(--bg));
+    color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    min-height:100dvh;
+  }
+  button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+  .wrap{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+
+  /* ---------- start ---------- */
+  .hero{text-align:center;padding:10px 0 4px}
+  .hero-badge{
+    display:inline-block;background:var(--sun);color:#5b4300;font-weight:800;
+    font-size:13px;padding:5px 14px;border-radius:999px;letter-spacing:.04em;
+    box-shadow:var(--shadow-sm);transform:rotate(-2deg);
+  }
+  h1{
+    font-family:"Zen Maru Gothic","M PLUS Rounded 1c",sans-serif;
+    font-size:clamp(38px,11vw,56px);font-weight:900;line-height:1.15;
+    margin:14px 0 6px;letter-spacing:.02em;
+  }
+  h1 .accent{color:var(--coral)}
+  .hero-sub{margin:0;color:var(--ink-soft);font-weight:700;font-size:16px}
+
+  .howto{display:flex;gap:9px;margin:20px 0 22px}
+  .howto div{
+    flex:1;background:var(--card);border:2px solid var(--line);border-radius:16px;
+    padding:12px 6px 10px;text-align:center;box-shadow:var(--shadow-sm);
+  }
+  .howto b{
+    display:flex;align-items:center;justify-content:center;width:27px;height:27px;
+    margin:0 auto 7px;border-radius:50%;background:var(--sun);color:#5b4300;
+    font-size:15px;font-weight:900;
+  }
+  .howto span{font-size:13px;font-weight:800;line-height:1.45;display:block}
+
+  .cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 20px}
+  .cat-chip{
+    display:inline-flex;align-items:center;gap:7px;background:var(--card);
+    border:2px solid var(--line);border-radius:999px;padding:7px 14px 7px 8px;
+    font-weight:800;font-size:14.5px;box-shadow:var(--shadow-sm);
+  }
+  .cat-chip i{
+    width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-style:normal;font-size:13px;font-weight:900;
+  }
+  .start-btn{
+    display:block;width:100%;border:none;border-radius:20px;
+    background:linear-gradient(180deg,var(--coral),var(--coral-dark));
+    color:#fff;font-size:22px;font-weight:800;padding:18px 16px;
+    box-shadow:0 6px 0 rgba(0,0,0,.18),var(--shadow);
+    transition:transform .08s,box-shadow .08s;
+  }
+  .start-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18),var(--shadow-sm)}
+  .start-note{text-align:center;color:var(--ink-soft);font-weight:700;font-size:13.5px;margin:12px 0 0}
+
+  /* ---------- quiz ---------- */
+  .quiz-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .q-count{font-weight:800;font-size:16px;white-space:nowrap}
+  .progress{flex:1;height:14px;background:var(--card);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+  .progress-fill{
+    height:100%;width:0;border-radius:999px;
+    background:repeating-linear-gradient(45deg,var(--sun) 0 12px,#ffb52e 12px 24px);
+    transition:width .45s ease;
+  }
+  .score-pill{
+    background:var(--card);border:2px solid var(--line);border-radius:999px;
+    font-weight:800;padding:5px 13px;font-size:15px;white-space:nowrap;box-shadow:var(--shadow-sm);
+  }
+  .score-pill .star{color:#f5a623}
+  .sound-btn{
+    flex:none;width:42px;height:42px;border-radius:50%;border:2px solid var(--line);
+    background:var(--card);color:var(--ink-soft);display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--shadow-sm);
+  }
+  .sound-btn svg{width:21px;height:21px}
+  .sound-btn .waves{display:block}
+  .sound-btn.off .waves{display:none}
+  .sound-btn .slash{display:none}
+  .sound-btn.off .slash{display:block}
+
+  .q-card{
+    background:var(--card);border:2px solid var(--line);border-radius:24px;
+    box-shadow:var(--shadow);padding:22px 18px 20px;
+  }
+  .q-badge{
+    display:inline-flex;align-items:center;gap:7px;color:#fff;font-weight:800;
+    font-size:13.5px;padding:5px 14px 5px 6px;border-radius:999px;margin-bottom:14px;
+  }
+  .q-badge i{
+    width:23px;height:23px;border-radius:50%;background:rgba(255,255,255,.28);
+    display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12.5px;font-weight:900;
+  }
+  .q-text{font-size:clamp(24px,6.4vw,32px);font-weight:800;line-height:1.55;margin:0}
+  .q-text .hl{color:var(--coral-dark);background:linear-gradient(transparent 62%,rgba(255,201,60,.55) 62%);padding:0 2px}
+  .shape-box{
+    margin:18px auto 2px;max-width:260px;background:var(--card-soft);
+    border:2.5px dashed var(--line);border-radius:20px;padding:14px;
+    text-align:center;
+  }
+  .shape-box svg{width:100%;height:auto;display:block}
+  .shape-note{font-size:12px;color:var(--ink-soft);font-weight:700;margin-top:8px}
+
+  .flash{perspective:1300px;cursor:pointer}
+  .flash-inner{
+    display:grid;transform-style:preserve-3d;
+    transition:transform .55s cubic-bezier(.25,.7,.3,1);
+  }
+  .flash.flipped .flash-inner{transform:rotateY(180deg)}
+  .flash-face{
+    grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    background:var(--card);border:2.5px solid var(--line);border-radius:28px;
+    box-shadow:var(--shadow);padding:26px 22px 22px;
+    min-height:min(56dvh,470px);
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+  }
+  .flash-back{transform:rotateY(180deg);background:var(--green-bg);border-color:var(--green)}
+  .q-badge{margin-bottom:0}
+  .card-main{margin:auto 0;width:100%}
+  .tap-hint{
+    margin:22px 0 0;color:var(--ink-soft);font-weight:800;font-size:13.5px;
+    border:2px dashed var(--line);border-radius:999px;padding:6px 16px;background:var(--card-soft);
+  }
+  .answer-label{
+    display:inline-block;background:var(--green);color:#fff;font-weight:800;
+    font-size:13.5px;padding:5px 18px;border-radius:999px;letter-spacing:.12em;
+  }
+  .answer-text{
+    font-family:"Zen Maru Gothic","M PLUS Rounded 1c",sans-serif;
+    font-size:clamp(38px,10.5vw,54px);font-weight:900;line-height:1.2;
+    margin:0;color:var(--ink);
+  }
+  .answer-kana{margin:4px 0 0;color:var(--ink-soft);font-weight:800;font-size:15px}
+  .explain{
+    margin:20px 0 0;font-size:16px;line-height:1.75;font-weight:700;
+    background:var(--card);border:2px solid var(--line);border-radius:16px;
+    padding:14px 16px;text-align:left;
+  }
+  .controls{margin-top:18px}
+  .flip-btn{
+    display:block;width:100%;border:none;border-radius:19px;
+    background:linear-gradient(180deg,#3d9be9,var(--blue));color:#fff;
+    font-size:21px;font-weight:800;padding:17px 16px;
+    box-shadow:0 5px 0 rgba(0,0,0,.18);
+    transition:transform .08s,box-shadow .08s;
+  }
+  .flip-btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .judge{display:grid;grid-template-columns:1fr 1.35fr;gap:12px}
+  .judge-btn{
+    border-radius:19px;font-size:20px;font-weight:800;padding:17px 10px;
+    transition:transform .08s,box-shadow .08s;
+  }
+  .judge-btn:active{transform:translateY(3px)}
+  .judge-btn.ok{
+    border:none;color:#fff;
+    background:linear-gradient(180deg,#27b98a,var(--green));
+    box-shadow:0 5px 0 rgba(0,0,0,.18);
+  }
+  .judge-btn.ng{
+    border:2.5px solid var(--red);background:var(--red-bg);color:var(--red);
+    box-shadow:0 5px 0 rgba(0,0,0,.10);
+  }
+  .streak{text-align:center;font-weight:800;color:var(--coral-dark);min-height:22px;margin:12px 0 0;font-size:15px}
+
+  /* ---------- result ---------- */
+  .result-card{
+    background:var(--card);border:2px solid var(--line);border-radius:24px;
+    box-shadow:var(--shadow);padding:28px 20px 22px;text-align:center;
+  }
+  .trophy{width:92px;height:92px;margin:0 auto}
+  .result-stars{font-size:34px;letter-spacing:6px;color:#f5a623;margin:8px 0 2px;line-height:1}
+  .result-stars .off{color:var(--line)}
+  .result-score{font-family:"Zen Maru Gothic",sans-serif;font-size:58px;font-weight:900;line-height:1.1;margin:4px 0}
+  .result-score small{font-size:24px;color:var(--ink-soft)}
+  .result-msg{font-size:18px;font-weight:800;margin:6px 0 0;line-height:1.55}
+  .result-stats{display:flex;gap:10px;margin:20px 0 4px}
+  .stat{
+    flex:1;background:var(--card-soft);border:2px solid var(--line);border-radius:16px;padding:12px 6px;
+  }
+  .stat b{display:block;font-size:24px;line-height:1.15}
+  .stat span{font-size:12.5px;font-weight:700;color:var(--ink-soft)}
+
+  .review{margin-top:22px;text-align:left}
+  .review h2{font-size:18px;font-weight:900;margin:0 0 12px;text-align:center}
+  .review-item{
+    background:var(--card);border:2px solid var(--line);border-radius:16px;
+    padding:13px 15px;margin-bottom:10px;box-shadow:var(--shadow-sm);
+  }
+  .review-head{display:flex;gap:9px;align-items:flex-start}
+  .review-mark{
+    flex:none;width:27px;height:27px;border-radius:50%;color:#fff;font-weight:900;
+    display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:1px;
+  }
+  .review-mark.ok{background:var(--green)}
+  .review-mark.ng{background:var(--red)}
+  .review-q{font-weight:800;font-size:15.5px;line-height:1.5}
+  .review-a{font-size:14px;font-weight:700;color:var(--ink-soft);line-height:1.6;margin:7px 0 0 36px}
+  .review-a b{color:var(--ink)}
+  .result-btns{display:grid;gap:11px;margin-top:20px}
+  @media (min-width:560px){.result-btns{grid-template-columns:1.4fr 1fr}}
+  .ghost-btn{
+    border:2.5px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:20px;font-size:17px;font-weight:800;padding:15px 16px;
+  }
+
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+  .confetti i{
+    position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    to{transform:translateY(105dvh) rotate(720deg);opacity:.9}
+  }
+  [hidden]{display:none !important}
+  @media (prefers-reduced-motion: reduce){
+    .flash-inner,.progress-fill{transition:none}
+    .confetti{display:none}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- ===== スタート画面 ===== -->
+  <section id="screen-start">
+    <div class="hero">
+      <span class="hero-badge">小学4年生向け・15問フラッシュカード</span>
+      <h1>都道府県<span class="accent">クイズ</span></h1>
+      <p class="hero-sub">カードをめくって、集中して覚えよう！</p>
+    </div>
+
+    <div class="cats" id="cat-chips"></div>
+
+    <div class="howto" aria-label="遊び方">
+      <div><b>1</b><span>頭の中で<br>答える</span></div>
+      <div><b>2</b><span>カードをタップ<br>して答えを見る</span></div>
+      <div><b>3</b><span>○／×で<br>スコアをつける</span></div>
+    </div>
+
+    <button class="start-btn" id="btn-start" type="button">フラッシュカードをはじめる</button>
+    <p class="start-note">全部ミックスで15問。県庁所在地・地方分け・名産品・名所・形当てが3問ずつ出るよ。</p>
+  </section>
+
+  <!-- ===== クイズ画面 ===== -->
+  <section id="screen-quiz" hidden>
+    <div class="quiz-top">
+      <span class="q-count" id="q-count">1 / 15問目</span>
+      <div class="progress" role="progressbar" aria-label="進みぐあい" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" id="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <span class="score-pill"><span class="star">★</span> <span id="score-now">0</span></span>
+      <button class="sound-btn" id="btn-sound" type="button" aria-label="音のオン・オフ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/>
+          <path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7"/>
+          <path class="waves" d="M18.2 6a8.6 8.6 0 0 1 0 12"/>
+          <path class="slash" d="M16 9.5l5 5M21 9.5l-5 5"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="flash" id="flash" role="button" tabindex="0" aria-label="カードをタップして答えを見る">
+      <div class="flash-inner" id="flash-inner">
+        <div class="flash-face flash-front">
+          <span class="q-badge" id="q-badge"><i id="q-badge-icon">県</i><span id="q-badge-label">県庁所在地</span></span>
+          <div class="card-main">
+            <p class="q-text" id="q-text"></p>
+            <div class="shape-box" id="shape-box" hidden>
+              <div id="shape-svg"></div>
+              <div class="shape-note">形は少し簡単にしてあるよ</div>
+            </div>
+          </div>
+          <p class="tap-hint">頭の中で答えたら、カードをタップ</p>
+        </div>
+        <div class="flash-face flash-back">
+          <span class="answer-label">答え</span>
+          <div class="card-main" aria-live="polite">
+            <p class="answer-text" id="answer-text"></p>
+            <p class="answer-kana" id="answer-kana"></p>
+            <p class="explain" id="explain"></p>
+          </div>
+          <p class="tap-hint">もう一度タップで問題にもどるよ</p>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <button type="button" class="flip-btn" id="btn-flip">答えを見る</button>
+      <div class="judge" id="judge" hidden>
+        <button type="button" class="judge-btn ng" id="btn-ng">× まだ</button>
+        <button type="button" class="judge-btn ok" id="btn-ok">○ わかった！</button>
+      </div>
+    </div>
+    <p class="streak" id="streak"></p>
+  </section>
+
+  <!-- ===== 結果画面 ===== -->
+  <section id="screen-result" hidden>
+    <div class="result-card">
+      <svg class="trophy" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M28 14h44v10c0 14-9 24-22 24S28 38 28 24z" fill="#ffc93c"/>
+        <path d="M28 20H16c0 12 6 19 15 20M72 20h12c0 12-6 19-15 20" fill="none" stroke="#f5a623" stroke-width="6" stroke-linecap="round"/>
+        <path d="M50 48v12M36 76h28M42 60h16l3 16H39z" fill="#f5a623"/>
+        <path d="M50 24l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L50 40.5l-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1z" fill="#fff3d6"/>
+      </svg>
+      <div class="result-stars" id="result-stars"></div>
+      <p class="result-score"><span id="result-score">0</span><small> / 15問 わかった</small></p>
+      <p class="result-msg" id="result-msg"></p>
+      <div class="result-stats">
+        <div class="stat"><b id="stat-correct">0</b><span>わかった問題</span></div>
+        <div class="stat"><b id="stat-streak">0</b><span>最高連続○</span></div>
+        <div class="stat"><b id="stat-best">0</b><span>ベストスコア</span></div>
+      </div>
+    </div>
+
+    <div class="review">
+      <h2>答え合わせ</h2>
+      <div id="review-list"></div>
+    </div>
+
+    <div class="result-btns">
+      <button class="start-btn" id="btn-again" type="button">もう一度あそぶ</button>
+      <button class="ghost-btn" id="btn-top" type="button">トップにもどる</button>
+    </div>
+  </section>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+"use strict";
+/* ================= データ =================
+   [名前, よみ, 県庁所在地, 地方, 名産品, 名所・有名なもの, 豆知識, タイル地図[x,y]] */
+var REGIONS = {
+  "北海道":"#7b61b8","東北":"#3d7bd6","関東":"#1fa37a","中部":"#d99a16",
+  "近畿":"#e4572e","中国":"#c86b98","四国":"#2f9db8","九州":"#d6455b"
+};
+var PREFS = [
+["北海道","ほっかいどう","札幌市","北海道","じゃがいもや乳製品","雪まつりで有名な大通公園","日本で一番広い都道府県で、冬は雪がたくさん降るよ。",[10,0]],
+["青森県","あおもりけん","青森市","東北","りんご","ねぶた祭","本州の一番北にある県で、りんごの生産量が日本一だよ。",[10,1]],
+["岩手県","いわてけん","盛岡市","東北","わんこそば","中尊寺金色堂","本州で一番広い県だよ。",[10,2]],
+["宮城県","みやぎけん","仙台市","東北","牛タン","松島","県庁所在地の仙台市は、東北で一番大きな都市だよ。",[10,3]],
+["秋田県","あきたけん","秋田市","東北","きりたんぽ","なまはげ","日本海に面していて、お米づくりがさかんだよ。",[9,2]],
+["山形県","やまがたけん","山形市","東北","さくらんぼ","蔵王の樹氷","さくらんぼの生産量が日本一で、果物がたくさん取れるよ。",[9,3]],
+["福島県","ふくしまけん","福島市","東北","桃","鶴ヶ城","東北地方の一番南にある県だよ。",[10,4]],
+["茨城県","いばらきけん","水戸市","関東","納豆","偕楽園","太平洋に面していて、れんこんの生産も日本一だよ。",[11,5]],
+["栃木県","とちぎけん","宇都宮市","関東","餃子","日光東照宮","海に面していない内陸の県だよ。",[10,5]],
+["群馬県","ぐんまけん","前橋市","関東","こんにゃく","草津温泉","海に面していない内陸の県で、温泉が多いよ。",[9,5]],
+["埼玉県","さいたまけん","さいたま市","関東","草加せんべい","鉄道博物館","海に面していない内陸の県で、東京の北にあるよ。",[10,6]],
+["千葉県","ちばけん","千葉市","関東","落花生","東京ディズニーリゾート","三方を海に囲まれた半島の形をしているよ。",[11,6]],
+["東京都","とうきょうと","東京（新宿区）","関東","江戸前ずし","東京スカイツリー","日本の首都で、都庁は新宿区にあるよ。",[10,7]],
+["神奈川県","かながわけん","横浜市","関東","しゅうまい","鎌倉の大仏","横浜港は日本を代表する港の一つだよ。",[9,7]],
+["新潟県","にいがたけん","新潟市","中部","お米（コシヒカリ）","佐渡島","日本海に面した米どころで、雪も多く降るよ。",[9,4]],
+["富山県","とやまけん","富山市","中部","ホタルイカ","黒部ダム","富山湾では、春にホタルイカが青く光るよ。",[8,4]],
+["石川県","いしかわけん","金沢市","中部","金箔の工芸品","兼六園","能登半島が日本海に突き出しているよ。",[7,4]],
+["福井県","ふくいけん","福井市","中部","越前がに","恐竜博物館","恐竜の化石がたくさん見つかることでも有名だよ。",[6,5]],
+["山梨県","やまなしけん","甲府市","中部","ぶどう","富士五湖","海に面していない内陸の県で、富士山の北側にあるよ。",[9,6]],
+["長野県","ながのけん","長野市","中部","そばや野沢菜","松本城","海に面していない内陸の県で、高い山が多いよ。",[8,5]],
+["岐阜県","ぎふけん","岐阜市","中部","飛騨牛","白川郷の合掌造り","海に面していない内陸の県だよ。",[7,6]],
+["静岡県","しずおかけん","静岡市","中部","お茶","富士山","富士山は山梨県との境にある、日本一高い山だよ。",[8,7]],
+["愛知県","あいちけん","名古屋市","中部","味噌カツ","名古屋城","自動車などの工業がさかんな県だよ。",[7,7]],
+["三重県","みえけん","津市","近畿","伊勢えび","伊勢神宮","南北に長く、伊勢湾と太平洋に面しているよ。",[6,8]],
+["滋賀県","しがけん","大津市","近畿","近江牛","琵琶湖","県の真ん中に、日本一大きな湖の琵琶湖があるよ。",[6,6]],
+["京都府","きょうとふ","京都市","近畿","抹茶のお菓子や八つ橋","金閣寺","昔、日本の都だった歴史ある府だよ。",[5,6]],
+["大阪府","おおさかふ","大阪市","近畿","たこ焼き","大阪城","面積は日本で二番目に小さい府だよ。",[5,7]],
+["兵庫県","ひょうごけん","神戸市","近畿","神戸牛","姫路城","日本海と瀬戸内海の両方に面しているよ。",[4,7]],
+["奈良県","ならけん","奈良市","近畿","柿の葉寿司","東大寺の大仏","奈良公園には、たくさんの鹿がいるよ。",[6,7]],
+["和歌山県","わかやまけん","和歌山市","近畿","梅干し","那智の滝","紀伊半島の南西部にあり、みかんも有名だよ。",[5,8]],
+["鳥取県","とっとりけん","鳥取市","中国","二十世紀梨","鳥取砂丘","人口が日本で一番少ない県だよ。",[3,6]],
+["島根県","しまねけん","松江市","中国","しじみや出雲そば","出雲大社","日本海に面し、神話の舞台としても有名だよ。",[2,6]],
+["岡山県","おかやまけん","岡山市","中国","マスカット","倉敷美観地区","「晴れの国」と呼ばれるほど、晴れの日が多いよ。",[3,7]],
+["広島県","ひろしまけん","広島市","中国","牡蠣","原爆ドームと厳島神社","瀬戸内海に面し、島も多い県だよ。",[2,7]],
+["山口県","やまぐちけん","山口市","中国","ふぐ料理","秋芳洞","本州の一番西にある県だよ。",[1,7]],
+["徳島県","とくしまけん","徳島市","四国","すだち","鳴門の渦潮","夏の阿波おどりでも有名だよ。",[4,9]],
+["香川県","かがわけん","高松市","四国","讃岐うどん","金刀比羅宮","面積が日本で一番小さい県だよ。",[4,8]],
+["愛媛県","えひめけん","松山市","四国","みかん","道後温泉","四国の一番西にある県だよ。",[3,8]],
+["高知県","こうちけん","高知市","四国","かつおのたたき","桂浜","太平洋に面し、坂本龍馬の出身地だよ。",[3,9]],
+["福岡県","ふくおかけん","福岡市","九州","明太子","太宰府天満宮","九州で一番人口が多い県だよ。",[1,8]],
+["佐賀県","さがけん","佐賀市","九州","有田焼","吉野ヶ里遺跡","焼き物の産地として有名だよ。",[0,8]],
+["長崎県","ながさきけん","長崎市","九州","カステラ","グラバー園","島がとても多く、海岸線が複雑な県だよ。",[0,9]],
+["熊本県","くまもとけん","熊本市","九州","いきなり団子","熊本城と阿蘇山","阿蘇山は、世界でも大きなカルデラを持つ火山だよ。",[1,9]],
+["大分県","おおいたけん","大分市","九州","かぼすやとり天","別府温泉","温泉の源泉数が日本一多い県だよ。",[2,8]],
+["宮崎県","みやざきけん","宮崎市","九州","マンゴー","高千穂峡","一年を通して暖かく、日ざしが多い県だよ。",[2,10]],
+["鹿児島県","かごしまけん","鹿児島市","九州","さつまいもや黒豚","桜島","屋久島や奄美大島など、島も多い県だよ。",[1,10]],
+["沖縄県","おきなわけん","那覇市","九州","ゴーヤーやパイナップル","美ら海水族館","一年を通して暖かく、美しい海に囲まれているよ。",[0,12]]
+].map(function(r){
+  return {name:r[0],kana:r[1],cap:r[2],region:r[3],food:r[4],spot:r[5],fact:r[6],tile:r[7]};
+});
+
+/* 形当て用シルエット（簡略化した多角形。配列は島など複数パーツ） */
+var SHAPES = {
+"北海道":[[30,22],[48,10],[72,12],[88,28],[84,44],[70,54],[62,68],[50,76],[38,70],[28,84],[16,88],[14,74],[26,60],[20,44],[24,30]],
+"青森県":[[18,38],[30,38],[34,20],[44,18],[48,34],[56,34],[60,16],[72,14],[78,30],[84,44],[80,66],[66,80],[44,84],[24,76],[14,58]],
+"千葉県":[[36,8],[60,12],[70,30],[60,46],[68,64],[56,90],[42,94],[36,70],[44,54],[30,44],[26,26]],
+"新潟県":[[78,10],[90,24],[76,38],[64,50],[52,62],[38,78],[22,88],[12,76],[26,60],[40,46],[54,32],[66,18]],
+"石川県":[[46,8],[62,12],[58,30],[70,44],[64,68],[48,88],[32,80],[30,54],[36,34],[38,18]],
+"長野県":[[36,8],[60,12],[70,30],[60,46],[68,64],[56,90],[38,92],[28,68],[34,44],[28,24]],
+"静岡県":[[8,36],[34,26],[62,28],[78,34],[84,52],[76,86],[66,88],[62,58],[40,62],[16,58],[6,48]],
+"愛知県":[[18,24],[48,16],[76,24],[84,44],[70,58],[76,78],[62,82],[54,62],[42,64],[40,84],[28,80],[30,58],[16,44]],
+"三重県":[[38,8],[62,14],[68,34],[58,52],[64,72],[52,92],[38,90],[34,66],[28,44],[30,22]],
+"滋賀県":[[30,18],[58,12],[76,30],[72,58],[56,84],[34,86],[20,60],[22,34]],
+"京都府":[[18,18],[40,10],[56,26],[66,44],[82,62],[74,80],[52,76],[38,58],[24,40]],
+"兵庫県":[[[10,30],[36,18],[66,20],[88,34],[82,58],[58,70],[30,68],[12,52]],[[62,78],[74,76],[78,88],[66,94],[58,86]]],
+"和歌山県":[[24,16],[56,12],[76,26],[78,48],[64,76],[46,92],[32,78],[24,52],[18,32]],
+"鳥取県":[[8,38],[36,28],[68,30],[90,42],[84,62],[56,74],[24,72],[8,56]],
+"島根県":[[6,42],[30,32],[58,34],[88,40],[92,56],[66,68],[34,66],[10,58]],
+"山口県":[[10,48],[30,32],[58,26],[84,34],[88,52],[66,70],[38,74],[18,64]],
+"香川県":[[8,40],[36,30],[68,32],[90,44],[84,62],[54,72],[22,68],[8,54]],
+"高知県":[[8,36],[38,26],[72,30],[90,46],[78,66],[48,78],[20,70],[8,52]],
+"長崎県":[[[38,10],[56,16],[50,32],[64,44],[56,60],[66,76],[52,90],[40,74],[30,58],[38,40],[30,24]],[[14,30],[24,34],[20,46],[12,42]],[[16,62],[26,64],[24,76],[14,72]]],
+"宮崎県":[[36,8],[60,12],[70,32],[62,54],[70,76],[54,92],[38,86],[30,60],[32,34]],
+"鹿児島県":[[[24,14],[56,10],[76,24],[70,44],[78,72],[68,76],[58,50],[48,52],[44,78],[34,76],[34,48],[20,34]],[[16,66],[24,68],[22,76],[15,73]],[[10,82],[18,84],[16,91],[9,88]]],
+"沖縄県":[[[60,14],[76,22],[70,38],[56,34],[54,22]],[[40,48],[50,52],[46,62],[37,58]],[[24,68],[33,72],[29,81],[21,77]],[[10,84],[18,88],[14,95],[7,91]]]
+};
+/* 滋賀県だけ琵琶湖を白抜きで描く */
+var SHAPE_HOLES = {"滋賀県":[[46,34],[56,38],[54,54],[46,62],[40,50],[41,40]]};
+
+var CATS = {
+  cap:  {label:"県庁所在地", icon:"県", color:"#2f7fd6"},
+  reg:  {label:"地方分け",   icon:"地", color:"#1fa37a"},
+  food: {label:"名産品",     icon:"食", color:"#e4572e"},
+  spot: {label:"名所・有名なもの", icon:"名", color:"#c86b98"},
+  shape:{label:"形当て",     icon:"形", color:"#7b61b8"}
+};
+
+/* ================= ユーティリティ ================= */
+function shuffle(a){
+  a = a.slice();
+  for(var i=a.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t=a[i]; a[i]=a[j]; a[j]=t;
+  }
+  return a;
+}
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function esc(s){
+  return String(s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+var $ = function(id){ return document.getElementById(id); };
+var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ================= スタート画面 ================= */
+(function buildStart(){
+  $("cat-chips").innerHTML = Object.keys(CATS).map(function(k){
+    var c = CATS[k];
+    return '<span class="cat-chip"><i style="background:'+c.color+'">'+c.icon+"</i>"+c.label+"</span>";
+  }).join("");
+})();
+
+/* ================= 音 ================= */
+var soundOn = true, audioCtx = null;
+function beep(freq, start, dur){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    var t = audioCtx.currentTime + start;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t+dur+0.05);
+  }catch(e){/* 音が出なくてもクイズは続ける */}
+}
+function soundCorrect(){ beep(659,0,.16); beep(880,.11,.22); }
+function soundWrong(){ beep(220,0,.22); beep(174,.13,.3); }
+function soundFanfare(){ [523,659,784,1047].forEach(function(f,i){ beep(f,i*.13,.28); }); }
+$("btn-sound").addEventListener("click", function(){
+  soundOn = !soundOn;
+  this.classList.toggle("off", !soundOn);
+  if(soundOn) beep(880,0,.12);
+});
+
+/* ================= 紙ふぶき ================= */
+function confetti(n){
+  if(reducedMotion) return;
+  var box = $("confetti");
+  var colors = ["#ff6b5e","#ffc93c","#1fa37a","#2f7fd6","#c86b98","#7b61b8"];
+  for(var i=0;i<n;i++){
+    var el = document.createElement("i");
+    el.style.left = Math.random()*100 + "vw";
+    el.style.background = pick(colors);
+    el.style.animationDuration = (1.6 + Math.random()*1.4) + "s";
+    el.style.animationDelay = (Math.random()*0.35) + "s";
+    el.style.transform = "rotate(" + Math.floor(Math.random()*360) + "deg)";
+    box.appendChild(el);
+    (function(node){ setTimeout(function(){ node.remove(); }, 3600); })(el);
+  }
+}
+
+/* ================= 問題づくり ================= */
+function distractors(pref, count){
+  /* 同じ地方を優先して、似た選択肢にする */
+  var same = shuffle(PREFS.filter(function(p){ return p!==pref && p.region===pref.region; }));
+  var other = shuffle(PREFS.filter(function(p){ return p!==pref && p.region!==pref.region; }));
+  return same.concat(other).slice(0, count);
+}
+function prefChoices(pref){
+  var list = shuffle([pref].concat(distractors(pref,3)));
+  return list.map(function(p){
+    return {label:p.name, kana:p.kana, correct:p===pref};
+  });
+}
+function makeQuestion(cat, pref){
+  var q = {cat:cat, pref:pref};
+  if(cat === "cap"){
+    if(Math.random() < 0.5){
+      q.text = "「<span class='hl'>"+esc(pref.name)+"</span>」の中心で、都道府県庁があるのはどこ？";
+    }else{
+      q.text = "「<span class='hl'>"+esc(pref.cap)+"</span>」に都道府県庁があるのは、どの都道府県？";
+      q.choices = prefChoices(pref);
+      q.answer = pref.name;
+      q.explain = "正解は「"+pref.name+"」。"+pref.name+"の都道府県庁は"+pref.cap+"にあるよ。"+pref.fact;
+      return q;
+    }
+    var caps = shuffle([pref].concat(distractors(pref,3)));
+    q.choices = caps.map(function(p){ return {label:p.cap, kana:"", correct:p===pref}; });
+    q.answer = pref.cap;
+    q.explain = "正解は「"+pref.cap+"」。"+pref.name+"の都道府県庁は"+pref.cap+"にあるよ。"+pref.fact;
+  }
+  else if(cat === "reg"){
+    q.text = "「<span class='hl'>"+esc(pref.name)+"</span>」は何地方にある？";
+    var regions = shuffle([pref.region].concat(
+      shuffle(Object.keys(REGIONS).filter(function(r){ return r!==pref.region; })).slice(0,3)
+    ));
+    q.choices = regions.map(function(r){ return {label:r+"地方", kana:"", correct:r===pref.region}; });
+    q.answer = pref.region+"地方";
+    q.explain = pref.name+"は"+pref.region+"地方"+
+      (pref.name==="沖縄県" ? "（九州・沖縄地方）" : "")+"だよ。"+pref.fact;
+  }
+  else if(cat === "food"){
+    q.text = "名産品「<span class='hl'>"+esc(pref.food)+"</span>」で有名なのは、どの都道府県？";
+    q.choices = prefChoices(pref);
+    q.answer = pref.name;
+    q.explain = "「"+pref.food+"」で有名なのは"+pref.name+"だよ。"+pref.fact;
+  }
+  else if(cat === "spot"){
+    q.text = "「<span class='hl'>"+esc(pref.spot)+"</span>」で有名なのは、どの都道府県？";
+    q.choices = prefChoices(pref);
+    q.answer = pref.name;
+    q.explain = "「"+pref.spot+"」で有名なのは"+pref.name+"だよ。"+pref.fact;
+  }
+  else{ /* shape */
+    q.text = "この形の都道府県はどれ？";
+    q.choices = prefChoices(pref);
+    q.answer = pref.name;
+    q.explain = "この形は"+pref.name+"だよ。"+pref.fact;
+  }
+  return q;
+}
+function buildQuiz(){
+  /* 5カテゴリ×3問 = 15問。都道府県は重ならないように選ぶ */
+  var cats = shuffle(["cap","cap","cap","reg","reg","reg","food","food","food","spot","spot","spot","shape","shape","shape"]);
+  var used = {};
+  var shapePool = shuffle(PREFS.filter(function(p){ return SHAPES[p.name]; }));
+  var allPool = shuffle(PREFS.slice());
+  var usedRegions = {};
+  return cats.map(function(cat){
+    var pref = null;
+    if(cat === "shape"){
+      pref = shapePool.filter(function(p){ return !used[p.name]; })[0];
+    }else if(cat === "reg"){
+      pref = allPool.filter(function(p){ return !used[p.name] && !usedRegions[p.region]; })[0]
+          || allPool.filter(function(p){ return !used[p.name]; })[0];
+      if(pref) usedRegions[pref.region] = true;
+    }else{
+      pref = allPool.filter(function(p){ return !used[p.name]; })[0];
+    }
+    used[pref.name] = true;
+    return makeQuestion(cat, pref);
+  });
+}
+
+/* ================= ゲーム進行 ================= */
+var quiz = [], idx = 0, score = 0, streak = 0, bestStreak = 0, bestScore = 0, results = [];
+
+function show(id){
+  ["screen-start","screen-quiz","screen-result"].forEach(function(s){
+    $(s).hidden = (s !== id);
+  });
+  window.scrollTo(0,0);
+}
+function startQuiz(){
+  quiz = buildQuiz();
+  idx = 0; score = 0; streak = 0; bestStreak = 0; results = [];
+  show("screen-quiz");
+  renderQuestion();
+}
+function shapeSVG(pref){
+  var parts = SHAPES[pref.name];
+  if(typeof parts[0][0] === "number") parts = [parts];
+  var polys = parts.map(function(pts){
+    return '<polygon points="'+pts.map(function(pt){ return pt.join(","); }).join(" ")+
+      '" fill="'+REGIONS[pref.region]+'" stroke="rgba(0,0,0,.18)" stroke-width="1.6" stroke-linejoin="round"/>';
+  }).join("");
+  var hole = SHAPE_HOLES[pref.name];
+  if(hole){
+    polys += '<polygon points="'+hole.map(function(pt){ return pt.join(","); }).join(" ")+
+      '" fill="#bfe0f7" stroke="rgba(0,0,0,.12)" stroke-width="1.2" stroke-linejoin="round"/>';
+  }
+  return '<svg viewBox="0 0 100 100" role="img" aria-label="都道府県の形">'+polys+"</svg>";
+}
+var flipped = false;
+function renderQuestion(){
+  var q = quiz[idx];
+  var cat = CATS[q.cat];
+  flipped = false;
+  $("flash").classList.remove("flipped");
+  $("btn-flip").hidden = false;
+  $("judge").hidden = true;
+  $("q-count").textContent = (idx+1) + " / 15問目";
+  $("progress-fill").style.width = (idx/15*100) + "%";
+  $("progress-bar").setAttribute("aria-valuenow", idx);
+  $("score-now").textContent = score;
+  var badge = $("q-badge");
+  badge.style.background = cat.color;
+  $("q-badge-icon").textContent = cat.icon;
+  $("q-badge-label").textContent = cat.label;
+  $("q-text").innerHTML = q.text;
+  if(q.cat === "shape"){
+    $("shape-svg").innerHTML = shapeSVG(q.pref);
+    $("shape-box").hidden = false;
+  }else{
+    $("shape-box").hidden = true;
+  }
+  $("answer-text").textContent = q.answer;
+  $("answer-kana").textContent =
+    q.answer === q.pref.name ? "（" + q.pref.kana + "）" :
+    q.pref.name + "（" + q.pref.kana + "）";
+  $("explain").textContent = q.explain;
+  $("streak").textContent = streak >= 2 ? streak + "問連続で○！" : "";
+}
+function flipCard(){
+  flipped = !flipped;
+  $("flash").classList.toggle("flipped", flipped);
+  if(flipped){
+    $("btn-flip").hidden = true;
+    $("judge").hidden = false;
+    beep(740, 0, .08);
+  }
+}
+function judge(ok){
+  if(!flipped) return;
+  flipped = false;
+  var q = quiz[idx];
+  if(ok){
+    score++; streak++;
+    if(streak > bestStreak) bestStreak = streak;
+    soundCorrect();
+  }else{
+    streak = 0;
+    soundWrong();
+  }
+  results.push({q:q, ok:ok});
+  $("score-now").textContent = score;
+  $("progress-fill").style.width = ((idx+1)/15*100) + "%";
+  $("progress-bar").setAttribute("aria-valuenow", idx+1);
+  if(idx === quiz.length - 1){ showResult(); }
+  else{ idx++; renderQuestion(); }
+}
+function showResult(){
+  if(score > bestScore) bestScore = score;
+  show("screen-result");
+  $("result-score").textContent = score;
+  var stars = score >= 14 ? 5 : score >= 11 ? 4 : score >= 8 ? 3 : score >= 5 ? 2 : 1;
+  var starHtml = "";
+  for(var i=0;i<5;i++) starHtml += i < stars ? "★" : '<span class="off">★</span>';
+  $("result-stars").innerHTML = starHtml;
+  $("result-msg").textContent =
+    score === 15 ? "全問○！都道府県マスターだね！" :
+    score >= 12 ? "すごい！あと少しで全問○だよ。" :
+    score >= 9  ? "よくできました！×のカードを覚えるともっと伸びるよ。" :
+    score >= 6  ? "いい調子！×のところを復習してみよう。" :
+                  "まずは答え合わせを見て、もう一度挑戦してみよう！";
+  $("stat-correct").textContent = score + "問";
+  $("stat-streak").textContent = bestStreak + "問";
+  $("stat-best").textContent = bestScore + "問";
+
+  $("review-list").innerHTML = results.map(function(r, i){
+    var plainQ = r.q.text.replace(/<[^>]+>/g,"");
+    if(r.q.cat === "shape") plainQ = "形当て：この形の都道府県はどれ？";
+    return '<div class="review-item">'+
+      '<div class="review-head">'+
+        '<span class="review-mark '+(r.ok?"ok":"ng")+'">'+(r.ok?"○":"×")+"</span>"+
+        '<span class="review-q">'+(i+1)+". "+esc(plainQ)+"</span>"+
+      "</div>"+
+      '<p class="review-a">正解：<b>'+esc(r.q.answer)+"</b>"+
+        "　／　"+(r.ok ? "○ わかった" : "× まだ")+
+        "<br>"+esc(r.q.explain)+"</p>"+
+    "</div>";
+  }).join("");
+
+  if(score >= 10){ confetti(90); soundFanfare(); }
+}
+
+$("flash").addEventListener("click", flipCard);
+$("flash").addEventListener("keydown", function(e){
+  if(e.key === "Enter" || e.key === " "){ e.preventDefault(); flipCard(); }
+});
+$("btn-flip").addEventListener("click", flipCard);
+$("btn-ok").addEventListener("click", function(){ judge(true); });
+$("btn-ng").addEventListener("click", function(){ judge(false); });
+$("btn-start").addEventListener("click", startQuiz);
+$("btn-again").addEventListener("click", startQuiz);
+$("btn-top").addEventListener("click", function(){ show("screen-start"); });
+</script>
+</body>
+</html>
