@@ -32,6 +32,8 @@
     --coral-dark:#e04a3e;
     --sun:#ffc93c;
     --green:#1fa37a;
+    --green-dark:#147a5b;
+    --green-ink:#0f6b4f;
     --green-bg:#e2f6ee;
     --red:#e5484d;
     --red-bg:#fdecec;
@@ -52,6 +54,8 @@
       --coral-dark:#ff6b5e;
       --sun:#ffd25e;
       --green:#35c48d;
+      --green-dark:#17805f;
+      --green-ink:#63d6a8;
       --green-bg:#123a2c;
       --red:#ff7a7e;
       --red-bg:#452227;
@@ -310,6 +314,29 @@
   .stat b{display:block;font-size:24px;line-height:1.15}
   .stat span{font-size:12.5px;font-weight:700;color:var(--ink-soft)}
 
+  .claim-box{margin-top:18px}
+  .claim-btn{
+    display:block;width:100%;border:none;border-radius:19px;
+    background:var(--green-dark);color:#fff;
+    font-size:20px;font-weight:800;padding:16px;
+    box-shadow:0 5px 0 rgba(0,0,0,.18);
+    transition:transform .08s,box-shadow .08s;
+  }
+  .claim-btn:not(:disabled):active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .claim-btn:disabled{
+    background:var(--line);color:var(--ink-soft);
+    box-shadow:none;cursor:default;
+  }
+  .claim-note{
+    margin:10px 0 0;font-size:13.5px;font-weight:700;
+    color:var(--ink-soft);line-height:1.6;
+  }
+  .claim-status{
+    margin:12px 0 0;padding:11px 14px;border-radius:14px;
+    background:var(--green-bg);color:var(--green-ink);
+    font-size:15.5px;font-weight:800;line-height:1.55;
+  }
+
   .review{margin-top:22px;text-align:left}
   .review h2{font-size:18px;font-weight:900;margin:0 0 12px;text-align:center}
   .review-item{
@@ -441,6 +468,11 @@
         <div class="stat"><b id="stat-correct">0</b><span>正解した問題</span></div>
         <div class="stat"><b id="stat-streak">0</b><span>最高連続正解</span></div>
         <div class="stat"><b id="stat-best">0</b><span>この教科のベスト</span></div>
+      </div>
+      <div class="claim-box" id="claim-box" hidden>
+        <button class="claim-btn" id="btn-claim" type="button">QuestBoardに申請する</button>
+        <p class="claim-note">親が承認すると30ptもらえるよ（1教科につき1日2回まで）</p>
+        <p class="claim-status" id="claim-status" hidden>申請できたよ！親の承認を待ってね</p>
       </div>
     </div>
 
@@ -1137,6 +1169,109 @@ var quiz = [], idx = 0, score = 0, streak = 0, bestStreak = 0, results = [];
 var currentSubject = "pref";
 var bestScores = {};
 
+/* ================= QuestBoard連携（申請制） =================
+   15問全問正解のときだけ申請できる。申請ID（nonce）は結果ごとに
+   一回限りで、QuestBoardから戻ってきたときに結果画面を復元できるよう
+   結果の状態を localStorage に保存しておく */
+var CLAIM_STORAGE_KEY = "todofuken-quiz-questboard-claim-v1";
+var claimState = null;
+
+function makeClaimNonce(){
+  var chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  var nonce = "";
+  if(window.crypto && window.crypto.getRandomValues){
+    var bytes = new Uint8Array(24);
+    window.crypto.getRandomValues(bytes);
+    for(var i=0;i<bytes.length;i++) nonce += chars[bytes[i] % chars.length];
+  }else{
+    while(nonce.length < 24){
+      nonce += chars[Math.floor(Math.random() * chars.length)];
+    }
+  }
+  return nonce;
+}
+function saveClaimState(){
+  try{
+    if(claimState) window.localStorage.setItem(CLAIM_STORAGE_KEY, JSON.stringify(claimState));
+  }catch(e){/* 保存できなくても申請ボタン自体は使える */}
+}
+function clearClaimState(){
+  claimState = null;
+  try{ window.localStorage.removeItem(CLAIM_STORAGE_KEY); }catch(e){}
+}
+function loadClaimState(){
+  try{
+    var raw = window.localStorage.getItem(CLAIM_STORAGE_KEY);
+    if(!raw) return null;
+    var saved = JSON.parse(raw);
+    var subjectOk = SUBJECTS.some(function(s){ return s.id === saved.subject; });
+    if(!subjectOk || saved.score !== 15 ||
+       typeof saved.nonce !== "string" || !/^[A-Za-z0-9-]{16,}$/.test(saved.nonce)){
+      return null;
+    }
+    saved.claimed = !!saved.claimed;
+    return saved;
+  }catch(e){
+    return null;
+  }
+}
+function todayInJapan(){
+  /* 日本時間（UTC+9）の当日を YYYY-MM-DD で返す */
+  return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+function updateClaimUI(){
+  var box = $("claim-box"), btn = $("btn-claim"), status = $("claim-status");
+  var canClaim = score === 15 && !!claimState && claimState.score === 15;
+  box.hidden = !canClaim;
+  if(!canClaim) return;
+  btn.disabled = !!claimState.claimed;
+  btn.textContent = claimState.claimed ? "申請済み" : "QuestBoardに申請する";
+  status.hidden = !claimState.claimed;
+}
+function claimToQuestBoard(){
+  if(score !== 15 || !claimState || claimState.claimed) return;
+  var url = "https://forest-lab-0529.github.io/questboard-chat-pwa/index.html" +
+    "?quiz=1" +
+    "&subject=" + encodeURIComponent(claimState.subject) +
+    "&score=15&total=15" +
+    "&date=" + todayInJapan() +
+    "&nonce=" + encodeURIComponent(claimState.nonce);
+  window.location.href = url;
+}
+function restoreClaimedResult(){
+  var params;
+  try{ params = new URLSearchParams(window.location.search); }catch(e){ return; }
+  var claimed = params.get("claimed");
+  if(!claimed) return;
+  var saved = loadClaimState();
+  if(saved && saved.nonce === claimed){
+    saved.claimed = true;
+    claimState = saved;
+    saveClaimState();
+    currentSubject = saved.subject;
+    score = 15;
+    bestStreak = typeof saved.bestStreak === "number" ? saved.bestStreak : 15;
+    streak = bestStreak;
+    quiz = [];
+    idx = 0;
+    results = Array.isArray(saved.results) ? saved.results.filter(function(r){
+      return r && r.q &&
+        typeof r.q.text === "string" &&
+        typeof r.q.answer === "string" &&
+        typeof r.q.explain === "string" &&
+        typeof r.picked === "string";
+    }) : [];
+    showResult(saved);
+  }
+  /* 表示後に claimed パラメータを履歴から消す */
+  params.delete("claimed");
+  var qs = params.toString();
+  try{
+    window.history.replaceState(null, "",
+      window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
+  }catch(e){}
+}
+
 function show(id){
   ["screen-start","screen-quiz","screen-result"].forEach(function(s){
     $(s).hidden = (s !== id);
@@ -1144,6 +1279,7 @@ function show(id){
   window.scrollTo(0,0);
 }
 function startQuiz(subjectId){
+  clearClaimState();
   if(typeof subjectId === "string") currentSubject = subjectId;
   quiz = currentSubject === "pref" ? buildPrefQuiz() : buildSubjectQuiz(currentSubject);
   idx = 0; score = 0; streak = 0; bestStreak = 0; results = [];
@@ -1255,8 +1391,25 @@ function nextQuestion(){
   if(idx === quiz.length - 1){ showResult(); }
   else{ idx++; renderQuestion(); window.scrollTo(0,0); }
 }
-function showResult(){
+function showResult(restoredState){
   var subject = subjectOf(currentSubject);
+  if(restoredState){
+    /* QuestBoardから戻ってきた復元表示。申請IDは作り直さない */
+    claimState = restoredState;
+  }else if(score === 15){
+    claimState = {
+      subject: currentSubject,
+      score: score,
+      total: 15,
+      nonce: makeClaimNonce(),
+      claimed: false,
+      bestStreak: bestStreak,
+      results: results
+    };
+    saveClaimState();
+  }else{
+    clearClaimState();
+  }
   if(score > (bestScores[currentSubject] || 0)) bestScores[currentSubject] = score;
   show("screen-result");
   $("result-score").textContent = score;
@@ -1288,13 +1441,19 @@ function showResult(){
     "</div>";
   }).join("");
 
-  if(score >= 10){ confetti(90); soundFanfare(); }
+  updateClaimUI();
+
+  if(score >= 10 && !restoredState){ confetti(90); soundFanfare(); }
 }
 
 $("btn-next").addEventListener("click", nextQuestion);
 $("btn-again").addEventListener("click", function(){ startQuiz(); });
 $("btn-top").addEventListener("click", function(){ show("screen-start"); });
 $("btn-quit").addEventListener("click", function(){ show("screen-start"); });
+$("btn-claim").addEventListener("click", claimToQuestBoard);
+
+/* QuestBoardで申請が完了して ?claimed=<申請ID> で戻ってきたら結果画面を復元する */
+restoreClaimedResult();
 </script>
 <script>
 "use strict";
