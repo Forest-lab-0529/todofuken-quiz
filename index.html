@@ -4,7 +4,16 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<meta name="description" content="小学4年生向け。国語・算数・理科・社会・英語・都道府県から選んで、15問の4択クイズに挑戦できるよ。" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eaf4ff" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1b2e" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="五教科クイズ" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
 <title>五教科＋都道府県クイズ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,6 +132,39 @@
   .start-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18),var(--shadow-sm)}
   .start-note{text-align:center;color:var(--ink-soft);font-weight:700;font-size:13.5px;margin:12px 0 0;line-height:1.7}
   .credit{text-align:center;color:var(--ink-soft);font-weight:700;font-size:11px;margin:18px 0 0;opacity:.75}
+  .install-btn{
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    margin:18px auto 0;border:2.5px solid var(--line);background:var(--card);
+    color:var(--ink);border-radius:999px;font-size:15.5px;font-weight:800;
+    padding:12px 22px;box-shadow:var(--shadow-sm);
+    transition:transform .08s,box-shadow .08s;
+  }
+  .install-btn:active{transform:translateY(2px);box-shadow:none}
+  .install-btn svg{width:20px;height:20px;flex:none;color:var(--blue)}
+  .install-hint{
+    text-align:center;color:var(--ink-soft);font-weight:700;font-size:13px;
+    margin:16px 0 0;line-height:1.7;
+  }
+  .install-hint svg{width:15px;height:15px;vertical-align:-2px;color:var(--blue)}
+  .update-toast{
+    position:fixed;left:16px;right:16px;z-index:60;
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    max-width:480px;margin:0 auto;
+    display:flex;align-items:center;gap:12px;
+    background:var(--card);border:2.5px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow);padding:13px 15px;
+    font-size:14.5px;font-weight:800;line-height:1.45;
+  }
+  .update-toast span{flex:1}
+  .update-toast button{
+    flex:none;border:none;border-radius:999px;color:#fff;font-weight:800;font-size:14.5px;
+    background:linear-gradient(180deg,var(--coral),var(--coral-dark));padding:10px 18px;
+    box-shadow:0 3px 0 rgba(0,0,0,.18);
+  }
+  .update-toast button:active{transform:translateY(2px);box-shadow:none}
+  @media (display-mode: standalone){
+    body{padding-top:env(safe-area-inset-top,0px)}
+  }
 
   /* ---------- quiz ---------- */
   .quiz-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
@@ -326,6 +368,20 @@
     </div>
 
     <p class="start-note">どの教科も15問・4択で、その場で○×と解説が出るよ。<br>問題は毎回ランダムに選ばれるから、何回でも挑戦できるよ。</p>
+
+    <button class="install-btn" id="btn-install" type="button" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v11M7.5 10 12 14.5 16.5 10"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/>
+      </svg>
+      ホーム画面に追加する
+    </button>
+    <p class="install-hint" id="install-hint" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 15V4M8 7.5 12 3.5l4 4"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/>
+      </svg>
+      共有ボタンから「ホーム画面に追加」すると、アプリみたいに使えるよ
+    </p>
+
     <p class="credit">都道府県の輪郭：地球地図日本（国土地理院）／琵琶湖：© OpenStreetMap contributors をもとに作成</p>
   </section>
 
@@ -400,6 +456,10 @@
   </section>
 </main>
 <div class="confetti" id="confetti" aria-hidden="true"></div>
+<div class="update-toast" id="update-toast" hidden role="status">
+  <span>新しいバージョンがあるよ</span>
+  <button type="button" id="btn-update">更新する</button>
+</div>
 
 <script>
 "use strict";
@@ -1085,6 +1145,102 @@ $("btn-next").addEventListener("click", nextQuestion);
 $("btn-again").addEventListener("click", function(){ startQuiz(); });
 $("btn-top").addEventListener("click", function(){ show("screen-start"); });
 $("btn-quit").addEventListener("click", function(){ show("screen-start"); });
+</script>
+<script>
+"use strict";
+/* ================= PWA =================
+   ホーム画面への追加（インストール）と、オフラインでも開けるようにする */
+(function(){
+  var installBtn = document.getElementById("btn-install");
+  var installHint = document.getElementById("install-hint");
+  var updateToast = document.getElementById("update-toast");
+  var updateBtn = document.getElementById("btn-update");
+
+  var isStandalone =
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone === true;
+  var isEmbedded = false;
+  try { isEmbedded = window.top !== window.self; } catch (e) { isEmbedded = true; }
+
+  /* --- インストール案内 --- */
+  var deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", function(event){
+    event.preventDefault();
+    deferredPrompt = event;
+    if (!isStandalone && !isEmbedded) installBtn.hidden = false;
+  });
+  installBtn.addEventListener("click", function(){
+    if (!deferredPrompt) return;
+    /* BeforeInstallPromptEvent のインストールダイアログを表示する（window.prompt ではない） */
+    deferredPrompt["prompt"]();
+    deferredPrompt.userChoice.then(function(choice){
+      if (choice.outcome === "accepted") installBtn.hidden = true;
+      deferredPrompt = null;
+    });
+  });
+  window.addEventListener("appinstalled", function(){
+    installBtn.hidden = true;
+    installHint.hidden = true;
+    deferredPrompt = null;
+  });
+
+  /* iPhone / iPad の Safari は beforeinstallprompt がないので、手順を案内する */
+  var ua = window.navigator.userAgent || "";
+  var isIOS = /iPhone|iPad|iPod/.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  if (isIOS && isSafari && !isStandalone && !isEmbedded) installHint.hidden = false;
+
+  /* --- Service Worker --- */
+  if (!("serviceWorker" in navigator)) return;
+
+  var waitingWorker = null;
+  var updateAccepted = false;
+  var reloading = false;
+
+  function showUpdate(worker){
+    waitingWorker = worker;
+    updateToast.hidden = false;
+  }
+  updateBtn.addEventListener("click", function(){
+    if (!waitingWorker) return;
+    updateAccepted = true;
+    updateToast.hidden = true;
+    waitingWorker.postMessage({ type: "SKIP_WAITING" });
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", function(){
+    if (!updateAccepted || reloading) return;
+    reloading = true;
+    window.location.reload();
+  });
+
+  function watchRegistration(registration){
+    if (registration.waiting && navigator.serviceWorker.controller) {
+      showUpdate(registration.waiting);
+    }
+    registration.addEventListener("updatefound", function(){
+      var newWorker = registration.installing;
+      if (!newWorker) return;
+      newWorker.addEventListener("statechange", function(){
+        if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+          showUpdate(newWorker);
+        }
+      });
+    });
+    /* アプリに戻ってきたタイミングで更新をチェックする */
+    document.addEventListener("visibilitychange", function(){
+      if (document.visibilityState === "visible") registration.update().catch(function(){});
+    });
+  }
+
+  window.addEventListener("load", function(){
+    /* まずアプリ全体をスコープにできるか試し、無理なホスティングでは既定スコープで登録する */
+    navigator.serviceWorker.register("sw.js", { scope: "./" })
+      .catch(function(){ return navigator.serviceWorker.register("sw.js"); })
+      .then(watchRegistration)
+      .catch(function(){ /* 登録できない環境では通常のWebページとして動く */ });
+  });
+})();
 </script>
 </body>
 </html>
