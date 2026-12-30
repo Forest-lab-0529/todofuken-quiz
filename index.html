@@ -215,6 +215,14 @@
   .q-text{font-size:clamp(24px,6.4vw,32px);font-weight:800;line-height:1.55;margin:0}
   .q-text.long{font-size:clamp(20px,5.4vw,26px)}
   .q-text .hl{color:var(--coral-dark);background:linear-gradient(transparent 62%,rgba(255,201,60,.55) 62%);padding:0 2px}
+  .speak-row{margin-top:12px}
+  .speak-btn{
+    border:2px solid var(--line);background:var(--card-soft);color:var(--ink);
+    border-radius:999px;font-size:15px;font-weight:800;padding:8px 17px;
+    box-shadow:var(--shadow-sm);transition:transform .08s,box-shadow .08s;
+  }
+  .speak-btn:active{transform:translateY(2px);box-shadow:none}
+  .feedback .speak-btn{background:var(--card)}
   .shape-box{
     position:relative;
     margin:18px auto 2px;max-width:330px;background:var(--card-soft);
@@ -231,6 +239,17 @@
   .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
   .choices.single{grid-template-columns:1fr}
   .choices.single .choice-btn{min-height:60px}
+  .choice-wrap{position:relative;display:flex;min-width:0}
+  .choice-wrap .choice-btn{flex:1;width:100%}
+  .choice-btn.has-speak{padding-right:60px}
+  .choice-speak-btn{
+    position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:2;
+    width:40px;height:40px;border-radius:50%;border:2px solid var(--line);
+    background:var(--card-soft);color:var(--ink);font-size:18px;line-height:1;
+    display:flex;align-items:center;justify-content:center;padding:0;
+    box-shadow:var(--shadow-sm);
+  }
+  .choice-speak-btn:active{transform:translateY(-50%) scale(.92)}
   .choice-btn{
     position:relative;
     display:flex;align-items:center;gap:11px;text-align:left;
@@ -250,7 +269,7 @@
   .choice-btn .choice-label{display:block;font-size:19px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
   .choice-btn .choice-kana{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);margin-top:1px}
   .choice-btn .mark{
-    position:absolute;top:-11px;right:-6px;width:31px;height:31px;border-radius:50%;
+    position:absolute;top:-11px;right:-6px;z-index:3;width:31px;height:31px;border-radius:50%;
     background:var(--card);border:2.5px solid var(--line);
     display:none;align-items:center;justify-content:center;
     font-size:18px;font-weight:900;line-height:1;
@@ -434,6 +453,9 @@
     <div class="q-card">
       <span class="q-badge" id="q-badge"><i id="q-badge-icon">県</i><span id="q-badge-label">県庁所在地</span></span>
       <p class="q-text" id="q-text"></p>
+      <div class="speak-row" id="q-speak-row" hidden>
+        <button type="button" class="speak-btn" id="btn-speak-q" aria-label="問題文の英語を聞く">🔊 英語を聞く</button>
+      </div>
       <div class="shape-box" id="shape-box" hidden>
         <span class="shape-north" aria-hidden="true">北<br>↑</span>
         <div id="shape-svg"></div>
@@ -447,6 +469,9 @@
       <p class="feedback-title" id="feedback-title"></p>
       <p class="feedback-answer" id="feedback-answer"></p>
       <p class="explain" id="explain"></p>
+      <div class="speak-row" id="explain-speak-row" hidden>
+        <button type="button" class="speak-btn" id="btn-speak-explain" aria-label="解説の英語を聞く">🔊 英語を聞く</button>
+      </div>
       <button type="button" class="next-btn" id="btn-next">つぎの問題へ</button>
     </div>
     <p class="streak" id="streak"></p>
@@ -1036,7 +1061,66 @@ $("btn-sound").addEventListener("click", function(){
   soundOn = !soundOn;
   this.classList.toggle("off", !soundOn);
   if(soundOn) beep(880,0,.12);
+  else stopSpeaking();
 });
+
+/* ================= 英語の読み上げ =================
+   英語教科のときだけ、問題文・選択肢・解説の中の英語部分だけを
+   ブラウザ標準の音声合成（en-US）で読み上げる */
+var speechSupported =
+  "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
+var englishVoice = null;
+var qSpeakText = "", explainSpeakText = "";
+function refreshEnglishVoice(){
+  if(!speechSupported) return;
+  var voices = window.speechSynthesis.getVoices() || [];
+  function langOf(v){ return String(v.lang || "").toLowerCase().replace("_", "-"); }
+  englishVoice =
+    voices.filter(function(v){ return langOf(v) === "en-us"; })[0] ||
+    voices.filter(function(v){
+      var lang = langOf(v);
+      return lang === "en" || lang.indexOf("en-") === 0;
+    })[0] || null;
+}
+if(speechSupported){
+  refreshEnglishVoice();
+  if(typeof window.speechSynthesis.addEventListener === "function"){
+    window.speechSynthesis.addEventListener("voiceschanged", refreshEnglishVoice);
+  }else if("onvoiceschanged" in window.speechSynthesis){
+    window.speechSynthesis.onvoiceschanged = refreshEnglishVoice;
+  }
+}
+function englishSpeechText(source){
+  /* 日本語や記号を取り除き、英単語・英文の部分だけを取り出す。
+     解説のように英語が複数あるときは、間をあけて続けて読む */
+  if(!source) return "";
+  var plain = String(source).replace(/<[^>]+>/g, " ");
+  var matches = plain.match(/[A-Za-z]+(?:['’][A-Za-z]+)?(?:(?:\s*,\s*|\s+)[A-Za-z]+(?:['’][A-Za-z]+)?)*[.!?]?/g);
+  if(!matches) return "";
+  return matches.map(function(part){
+    part = part.trim().replace(/\s+/g, " ");
+    return /[.!?]$/.test(part) ? part : part + ".";
+  }).join(" ");
+}
+function stopSpeaking(){
+  if(speechSupported){
+    try{ window.speechSynthesis.cancel(); }catch(e){/* 読み上げが止まらなくても続ける */}
+  }
+}
+function speakEnglish(text){
+  if(!speechSupported || !text) return;
+  try{
+    window.speechSynthesis.cancel();
+    if(!englishVoice) refreshEnglishVoice();
+    var utterance = new window.SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
+    utterance.rate = 0.9;
+    if(englishVoice) utterance.voice = englishVoice;
+    window.speechSynthesis.speak(utterance);
+  }catch(e){/* 読み上げられなくてもクイズは続ける */}
+}
+$("btn-speak-q").addEventListener("click", function(){ speakEnglish(qSpeakText); });
+$("btn-speak-explain").addEventListener("click", function(){ speakEnglish(explainSpeakText); });
 
 /* ================= 紙ふぶき ================= */
 function confetti(n){
@@ -1273,6 +1357,7 @@ function restoreClaimedResult(){
 }
 
 function show(id){
+  stopSpeaking();
   ["screen-start","screen-quiz","screen-result"].forEach(function(s){
     $(s).hidden = (s !== id);
   });
@@ -1301,7 +1386,10 @@ function renderQuestion(){
   var subject = subjectOf(currentSubject);
   var cat = currentSubject === "pref" ? CATS[q.cat] : subject.cats[q.cat];
   answered = false;
+  stopSpeaking();
   $("feedback").hidden = true;
+  explainSpeakText = "";
+  $("explain-speak-row").hidden = true;
   $("q-count").textContent = subject.label + " " + (idx+1) + "/15";
   $("progress-fill").style.width = (idx/15*100) + "%";
   $("progress-bar").setAttribute("aria-valuenow", idx);
@@ -1313,6 +1401,8 @@ function renderQuestion(){
   $("q-text").innerHTML = q.text;
   $("q-text").className = "q-text" +
     (q.text.replace(/<[^>]+>/g,"").length > 34 ? " long" : "");
+  qSpeakText = currentSubject === "eigo" ? englishSpeechText(q.text) : "";
+  $("q-speak-row").hidden = !(speechSupported && qSpeakText);
   if(currentSubject === "pref" && q.cat === "shape"){
     $("shape-svg").innerHTML = shapeSVG(q.pref);
     $("shape-box").hidden = false;
@@ -1322,17 +1412,34 @@ function renderQuestion(){
   var longChoice = q.choices.some(function(c){ return c.label.length > 13; });
   $("choices").className = "choices" + (longChoice ? " single" : "");
   $("choices").innerHTML = q.choices.map(function(c, i){
-    return '<button type="button" class="choice-btn" data-i="'+i+'" aria-label="'+
+    var speakText = currentSubject === "eigo" ? englishSpeechText(c.label) : "";
+    var canSpeak = !!(speechSupported && speakText);
+    return '<div class="choice-wrap">'+
+      '<button type="button" class="choice-btn'+(canSpeak ? " has-speak" : "")+'" data-i="'+i+'" aria-label="'+
       LETTERS[i]+"："+esc(c.label)+'">'+
       '<span class="letter">'+LETTERS[i]+"</span>"+
       '<span class="choice-main"><span class="choice-label">'+esc(c.label)+"</span>"+
       (c.kana ? '<span class="choice-kana">'+esc(c.kana)+"</span>" : "")+
       "</span>"+
       '<span class="mark" aria-hidden="true"></span>'+
-    "</button>";
+    "</button>"+
+    (canSpeak
+      ? '<button type="button" class="choice-speak-btn" data-i="'+i+'" aria-label="'+
+        esc(c.label)+'を英語で聞く">🔊</button>'
+      : "")+
+    "</div>";
   }).join("");
   Array.prototype.forEach.call($("choices").querySelectorAll(".choice-btn"), function(btn){
     btn.addEventListener("click", function(){ choose(Number(btn.getAttribute("data-i"))); });
+  });
+  Array.prototype.forEach.call($("choices").querySelectorAll(".choice-speak-btn"), function(btn){
+    btn.addEventListener("click", function(event){
+      /* 🔊は読み上げだけ。選択・採点はしない */
+      event.preventDefault();
+      event.stopPropagation();
+      var c = q.choices[Number(btn.getAttribute("data-i"))];
+      if(c) speakEnglish(englishSpeechText(c.label));
+    });
   });
   $("streak").textContent = streak >= 2 ? streak + "問連続正解中！" : "";
 }
@@ -1379,6 +1486,8 @@ function choose(i){
     ? "答えは「" + q.answer + "」だよ。"
     : "正解は「" + q.answer + "」。選んだのは「" + picked.label + "」だったよ。";
   $("explain").textContent = q.explain;
+  explainSpeakText = currentSubject === "eigo" ? englishSpeechText(q.explain) : "";
+  $("explain-speak-row").hidden = !(speechSupported && explainSpeakText);
   $("btn-next").textContent = idx === quiz.length - 1 ? "結果を見る" : "つぎの問題へ";
   fb.hidden = false;
   $("streak").textContent = streak >= 2 ? streak + "問連続正解中！" : "";
