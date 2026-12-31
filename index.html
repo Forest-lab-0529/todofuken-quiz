@@ -447,6 +447,19 @@
     line-height:1.65;overflow-wrap:anywhere;margin:0;
   }
   .flash-result-streak{text-align:center;font-weight:800;color:var(--coral-dark);margin:16px 0 0;font-size:16px;line-height:1.6}
+  .flash-point-box{
+    margin-top:18px;background:var(--card-soft);border:2px solid var(--line);
+    border-radius:18px;padding:16px;
+  }
+  .flash-point-title{
+    text-align:center;font-size:17px;font-weight:900;margin:0;line-height:1.5;
+  }
+  .flash-point-title .star{color:#f5a623}
+  .flash-point-progress{
+    text-align:center;font-size:16px;font-weight:800;margin:5px 0 0;line-height:1.6;
+  }
+  .flash-point-box .claim-box{margin-top:13px}
+  .flash-point-box .claim-status{text-align:center}
   @media (prefers-reduced-motion: reduce){
     .flash-number.pop{animation:none}
     .key-btn{transition:none}
@@ -572,6 +585,15 @@
           <div class="stat"><b id="flash-stat-streak">0回</b><span>いまの連勝</span></div>
           <div class="stat"><b id="flash-stat-best">0回</b><span>ベスト連勝</span></div>
         </div>
+        <div class="flash-point-box">
+          <p class="flash-point-title"><span class="star">★</span> 累計10回クリアで30pt</p>
+          <p class="flash-point-progress" id="flash-point-progress-intro">ポイントまで あと10回クリア（0/10回）</p>
+          <div class="claim-box" id="flash-claim-box-intro" hidden>
+            <button class="claim-btn" id="btn-flash-claim-intro" type="button">QuestBoardに申請する</button>
+            <p class="claim-note">申請すると自動で30pt入るよ（フラッシュ暗算は1日2回まで）</p>
+          </div>
+          <p class="claim-status" id="flash-claim-status-intro" hidden>申請できたよ！30pt入ったよ</p>
+        </div>
         <button class="start-btn flash-start" id="btn-flash-start" type="button">スタート</button>
         <p class="flash-note" id="flash-intro-note" hidden>途中で止めたよ。準備ができたら、もう一度スタートしてね。</p>
         <p class="flash-note">数字は同じ場所に1個ずつ出るよ。目を離さないでね。<br>合計は10〜90の間だよ。</p>
@@ -615,6 +637,15 @@
         <p class="flash-equation-label">出てきた数字</p>
         <p class="flash-equation" id="flash-equation"></p>
         <p class="flash-result-streak" id="flash-result-streak"></p>
+        <div class="flash-point-box">
+          <p class="flash-point-title"><span class="star">★</span> 累計10回クリアで30pt</p>
+          <p class="flash-point-progress" id="flash-point-progress-result">ポイントまで あと10回クリア（0/10回）</p>
+          <div class="claim-box" id="flash-claim-box-result" hidden>
+            <button class="claim-btn" id="btn-flash-claim-result" type="button">QuestBoardに申請する</button>
+            <p class="claim-note">申請すると自動で30pt入るよ（フラッシュ暗算は1日2回まで）</p>
+          </div>
+          <p class="claim-status" id="flash-claim-status-result" hidden>申請できたよ！30pt入ったよ</p>
+        </div>
         <div class="result-btns">
           <button class="start-btn" id="btn-flash-again" type="button">もう一回</button>
           <button class="ghost-btn" id="btn-flash-top" type="button">教科をえらび直す</button>
@@ -1801,16 +1832,22 @@ $("btn-claim").addEventListener("click", claimToQuestBoard);
 /* ================= フラッシュ暗算 =================
    一桁の数字（1〜9）を10個、1個あたり1.5秒（表示約7割・空白約3割、
    合計約15秒）で次々と表示し、合計を答える。速度選択はなし。
-   QuestBoard申請（15問全問正解）とは別のジャンルで、
-   申請ボタンは付けない。連勝数・ベスト連勝は localStorage に保存する
+   QuestBoardポイントは、累計10回クリアで30pt申請できる。
+   クリア回数は失敗しても減らず、日をまたいでも持ち越せるよう
+   連勝数・ベスト連勝とは別に localStorage に保存する
    （以前保存された速度設定が残っていても使わない） */
 var FLASH_STORAGE_KEY = "todofuken-quiz-flash-anzan-v1";
 var FLASH_COUNT = 10;
 var FLASH_PER_MS = 1500; /* 1個1.5秒固定 */
+var FLASH_CLAIM_GOAL = 10; /* 累計この回数クリアで30pt申請できる */
 var flashNumbers = [], flashSum = 0, flashInput = "";
 var flashPhase = "intro"; /* intro / countdown / showing / answer / result */
 var flashTimers = [];
 var flashStreak = 0, flashBest = 0;
+var flashClearTotal = 0; /* 申請に使っていない累計クリア回数 */
+var flashPendingClaimNonce = null; /* 申請待ちの申請ID */
+var flashPendingClaimClears = 0; /* 申請が通ったら消費するクリア回数 */
+var flashClaimJustCompleted = false; /* 申請完了メッセージの表示用 */
 (function loadFlashStats(){
   try{
     var saved = JSON.parse(window.localStorage.getItem(FLASH_STORAGE_KEY) || "null");
@@ -1818,13 +1855,26 @@ var flashStreak = 0, flashBest = 0;
       if(typeof saved.streak === "number" && saved.streak >= 0) flashStreak = Math.floor(saved.streak);
       if(typeof saved.best === "number" && saved.best >= 0) flashBest = Math.floor(saved.best);
       if(flashBest < flashStreak) flashBest = flashStreak;
+      if(typeof saved.clears === "number" && saved.clears >= 0) flashClearTotal = Math.floor(saved.clears);
+      if(typeof saved.pendingClaimNonce === "string" &&
+         /^[A-Za-z0-9-]{16,}$/.test(saved.pendingClaimNonce)){
+        flashPendingClaimNonce = saved.pendingClaimNonce;
+        flashPendingClaimClears =
+          (typeof saved.pendingClaimClears === "number" && saved.pendingClaimClears > 0)
+            ? Math.floor(saved.pendingClaimClears) : FLASH_CLAIM_GOAL;
+      }
     }
   }catch(e){/* 保存が読めなくても遊べる */}
 })();
 function saveFlashStats(){
   try{
-    window.localStorage.setItem(FLASH_STORAGE_KEY,
-      JSON.stringify({streak:flashStreak, best:flashBest}));
+    window.localStorage.setItem(FLASH_STORAGE_KEY, JSON.stringify({
+      streak: flashStreak,
+      best: flashBest,
+      clears: flashClearTotal,
+      pendingClaimNonce: flashPendingClaimNonce,
+      pendingClaimClears: flashPendingClaimClears
+    }));
   }catch(e){/* 保存できなくても判定は続ける */}
 }
 function renderFlashStats(){
@@ -1832,6 +1882,16 @@ function renderFlashStats(){
   $("flash-best-pill").textContent = flashBest;
   $("flash-stat-streak").textContent = flashStreak + "回";
   $("flash-stat-best").textContent = flashBest + "回";
+  var progressText = flashClearTotal >= FLASH_CLAIM_GOAL
+    ? "10回クリア達成！申請できるよ（" + flashClearTotal + "/" + FLASH_CLAIM_GOAL + "回）"
+    : "ポイントまで あと" + (FLASH_CLAIM_GOAL - flashClearTotal) +
+      "回クリア（" + flashClearTotal + "/" + FLASH_CLAIM_GOAL + "回）";
+  $("flash-point-progress-intro").textContent = progressText;
+  $("flash-point-progress-result").textContent = progressText;
+  $("flash-claim-box-intro").hidden = flashClearTotal < FLASH_CLAIM_GOAL;
+  $("flash-claim-box-result").hidden = flashClearTotal < FLASH_CLAIM_GOAL;
+  $("flash-claim-status-intro").hidden = !flashClaimJustCompleted;
+  $("flash-claim-status-result").hidden = !flashClaimJustCompleted;
 }
 function stopFlashTimers(){
   flashTimers.forEach(function(id){ clearTimeout(id); });
@@ -1872,6 +1932,7 @@ function openFlash(){
 }
 function startFlashRound(){
   stopFlashTimers();
+  flashClaimJustCompleted = false;
   flashNumbers = [];
   flashSum = 0;
   for(var i=0;i<FLASH_COUNT;i++){
@@ -1944,8 +2005,10 @@ function submitFlashAnswer(){
   if(ok){
     flashStreak++;
     if(flashStreak > flashBest) flashBest = flashStreak;
+    flashClearTotal++; /* 失敗しても減らない累計クリア回数 */
     soundCorrect();
-    if(flashStreak % 5 === 0) confetti(36);
+    if(flashClearTotal % FLASH_CLAIM_GOAL === 0) confetti(70);
+    else if(flashStreak % 5 === 0) confetti(36);
   }else{
     flashStreak = 0;
     soundWrong();
@@ -1967,8 +2030,53 @@ function submitFlashAnswer(){
   flashPanel("result");
   window.scrollTo(0,0);
 }
+function claimFlashToQuestBoard(){
+  if(flashClearTotal < FLASH_CLAIM_GOAL) return;
+  /* 申請前に、申請待ちのIDと「通ったら10回分を消費する」ことを記録する。
+     申請せずに戻ったり上限で通らなかったりしたときは、累計を減らさない */
+  flashPendingClaimNonce = makeClaimNonce();
+  flashPendingClaimClears = FLASH_CLAIM_GOAL;
+  flashClaimJustCompleted = false;
+  saveFlashStats();
+  renderFlashStats();
+  var url = "https://forest-lab-0529.github.io/questboard-chat-pwa/index.html" +
+    "?quiz=1" +
+    "&subject=flash" +
+    "&score=10&total=10" +
+    "&date=" + todayInJapan() +
+    "&nonce=" + encodeURIComponent(flashPendingClaimNonce);
+  window.location.href = url;
+}
+function restoreFlashClaimed(){
+  /* QuestBoardから ?claimed=<申請ID> で戻ってきたとき、
+     申請待ちのIDと一致した場合だけ10回分を消費する。
+     一致しない場合は教科側の復帰処理に任せる */
+  var params;
+  try{ params = new URLSearchParams(window.location.search); }catch(e){ return false; }
+  var claimed = params.get("claimed");
+  if(!claimed || !flashPendingClaimNonce || claimed !== flashPendingClaimNonce){
+    return false;
+  }
+  flashClearTotal = Math.max(0,
+    flashClearTotal - (flashPendingClaimClears || FLASH_CLAIM_GOAL));
+  flashPendingClaimNonce = null;
+  flashPendingClaimClears = 0;
+  flashClaimJustCompleted = true;
+  saveFlashStats();
+  openFlash();
+  confetti(50);
+  /* 表示後に claimed パラメータを履歴から消す */
+  params.delete("claimed");
+  var qs = params.toString();
+  try{
+    window.history.replaceState(null, "",
+      window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
+  }catch(e){}
+  return true;
+}
 function quitFlash(){
   stopFlashTimers();
+  flashClaimJustCompleted = false;
   flashPhase = "intro";
   show("screen-start");
 }
@@ -1976,6 +2084,8 @@ $("btn-flash-quit").addEventListener("click", quitFlash);
 $("btn-flash-start").addEventListener("click", startFlashRound);
 $("btn-flash-again").addEventListener("click", startFlashRound);
 $("btn-flash-top").addEventListener("click", quitFlash);
+$("btn-flash-claim-intro").addEventListener("click", claimFlashToQuestBoard);
+$("btn-flash-claim-result").addEventListener("click", claimFlashToQuestBoard);
 Array.prototype.forEach.call(document.querySelectorAll(".key-btn"), function(btn){
   btn.addEventListener("click", function(){ flashKey(btn.getAttribute("data-key")); });
 });
@@ -2010,10 +2120,10 @@ document.addEventListener("visibilitychange", function(){
   }
 });
 renderFlashStats();
-renderFlashSpeed();
 
-/* QuestBoardで申請が完了して ?claimed=<申請ID> で戻ってきたら結果画面を復元する */
-restoreClaimedResult();
+/* QuestBoardで申請が完了して ?claimed=<申請ID> で戻ってきたら復元する。
+   フラッシュ暗算の申請IDならそちらで処理し、それ以外は教科の結果画面へ */
+if(!restoreFlashClaimed()) restoreClaimedResult();
 </script>
 <script>
 "use strict";
