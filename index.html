@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="description" content="小学4年生向け。国語・算数・理科・社会・英語・都道府県・慣用句・四字熟語の15問4択クイズと、数字10個を足すフラッシュ暗算（速度えらべる）に挑戦できるよ。" />
+<meta name="description" content="小学4年生向け。国語・算数・理科・社会・英語・都道府県・慣用句・四字熟語の15問4択クイズと、数字10個（1個1.5秒）を足すフラッシュ暗算に挑戦できるよ。" />
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eaf4ff" />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1b2e" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -399,24 +399,6 @@
   .flash-example span.q{background:var(--sun);border-color:#f5a623;color:#5b4300}
   .flash-example i{font-style:normal;font-weight:900;color:var(--ink-soft)}
   .flash-stats{margin-top:18px}
-  .flash-speed-label{text-align:center;font-weight:800;font-size:15px;margin:20px 0 10px}
-  .flash-speed-label span{color:var(--ink-soft);font-size:13px;font-weight:700}
-  .flash-speeds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .flash-speed-btn{
-    border:2.5px solid var(--line);border-radius:18px;background:var(--card);
-    color:var(--ink);padding:12px 8px 11px;text-align:center;
-    box-shadow:0 4px 0 rgba(23,50,79,.10);
-    transition:transform .08s,box-shadow .08s,border-color .15s,background .15s;
-  }
-  .flash-speed-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(23,50,79,.10)}
-  .flash-speed-btn b{display:block;font-size:19px;font-weight:900;line-height:1.3}
-  .flash-speed-btn span{display:block;color:var(--ink-soft);font-size:12.5px;font-weight:800;margin-top:3px;line-height:1.45}
-  .flash-speed-btn.selected{border-color:#e4572e;background:#fff1e8;box-shadow:0 4px 0 rgba(228,87,46,.35)}
-  .flash-speed-btn.selected b{color:#c7431f}
-  @media (prefers-color-scheme: dark){
-    .flash-speed-btn.selected{background:#3a2417}
-    .flash-speed-btn.selected b{color:#ffa07a}
-  }
   .flash-start{margin-top:18px}
   .flash-note{text-align:center;color:var(--ink-soft);font-weight:700;font-size:13.5px;margin:12px 0 0;line-height:1.7}
   .flash-status{text-align:center;font-size:19px;font-weight:800;margin:2px 0 14px;min-height:28px}
@@ -504,7 +486,7 @@
       <div><b>3</b><span>解説を読んで<br>覚える</span></div>
     </div>
 
-    <p class="start-note">どの教科も15問・4択で、その場で○×と解説が出るよ。<br>フラッシュ暗算は、数字10個を見て合計を答えるよ。速度もえらべるよ。<br>問題は毎回ランダムだから、何回でも挑戦できるよ。</p>
+    <p class="start-note">どの教科も15問・4択で、その場で○×と解説が出るよ。<br>フラッシュ暗算は、数字10個（1個1.5秒）を見て合計を答えるよ。<br>問題は毎回ランダムだから、何回でも挑戦できるよ。</p>
 
     <button class="install-btn" id="btn-install" type="button" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -582,16 +564,9 @@
 
       <!-- 説明 -->
       <div id="flash-intro">
-        <p class="flash-lead" id="flash-lead">1〜9の数字が<b>10個</b>、1個<b>1.0秒</b>（合計約10秒）で次々と出てくるよ。<br>全部足して、合計を答えてね！</p>
+        <p class="flash-lead">1〜9の数字が<b>10個</b>、1個<b>1.5秒</b>（合計約15秒）で次々と出てくるよ。<br>全部足して、合計を答えてね！</p>
         <div class="flash-example" aria-hidden="true">
           <span>3</span><i>→</i><span>7</span><i>→</i><span>1</span><i>→</i><span>…</span><i>=</i><span class="q">？</span>
-        </div>
-        <p class="flash-speed-label">速度をえらぼう <span>（初めては「ゆっくり」がおすすめ）</span></p>
-        <div class="flash-speeds" role="group" aria-label="フラッシュ暗算の速度">
-          <button type="button" class="flash-speed-btn selected" data-flash-speed="slow" aria-pressed="true"><b>ゆっくり</b><span>1個 1.0秒<br>合計 約10秒</span></button>
-          <button type="button" class="flash-speed-btn" data-flash-speed="normal" aria-pressed="false"><b>ふつう</b><span>1個 0.7秒<br>合計 約7秒</span></button>
-          <button type="button" class="flash-speed-btn" data-flash-speed="fast" aria-pressed="false"><b>はやい</b><span>1個 0.5秒<br>合計 約5秒</span></button>
-          <button type="button" class="flash-speed-btn" data-flash-speed="challenge" aria-pressed="false"><b>チャレンジ</b><span>1個 0.3秒<br>合計 約3秒</span></button>
         </div>
         <div class="result-stats flash-stats">
           <div class="stat"><b id="flash-stat-streak">0回</b><span>いまの連勝</span></div>
@@ -1277,7 +1252,7 @@ var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matche
       '<span class="subject-main">' +
         '<span class="subject-name">フラッシュ暗算</span>' +
         '<span class="subject-desc">一桁の数字を次々と見て、全部足すよ</span>' +
-        '<span class="subject-count" style="color:#e4572e">10個・速度えらべる</span>' +
+        '<span class="subject-count" style="color:#e4572e">10個・1個1.5秒</span>' +
       "</span>" +
     "</button>";
   Array.prototype.forEach.call($("subject-grid").querySelectorAll(".subject-btn"), function(btn){
@@ -1824,19 +1799,14 @@ $("btn-claim").addEventListener("click", claimToQuestBoard);
 
 
 /* ================= フラッシュ暗算 =================
-   一桁の数字（1〜9）を10個、選んだ速度（1個あたり ゆっくり1.0秒／ふつう0.7秒／
-   はやい0.5秒／チャレンジ0.3秒。表示約7割・空白約3割）で次々と表示し、
-   合計を答える。QuestBoard申請（15問全問正解）とは別のジャンルで、
-   申請ボタンは付けない。連勝数・ベスト連勝・選んだ速度は localStorage に保存する */
+   一桁の数字（1〜9）を10個、1個あたり1.5秒（表示約7割・空白約3割、
+   合計約15秒）で次々と表示し、合計を答える。速度選択はなし。
+   QuestBoard申請（15問全問正解）とは別のジャンルで、
+   申請ボタンは付けない。連勝数・ベスト連勝は localStorage に保存する
+   （以前保存された速度設定が残っていても使わない） */
 var FLASH_STORAGE_KEY = "todofuken-quiz-flash-anzan-v1";
 var FLASH_COUNT = 10;
-var FLASH_SPEEDS = {
-  slow:      {ms:1000, per:"1.0秒", total:"約10秒"},
-  normal:    {ms:700,  per:"0.7秒", total:"約7秒"},
-  fast:      {ms:500,  per:"0.5秒", total:"約5秒"},
-  challenge: {ms:300,  per:"0.3秒", total:"約3秒"}
-};
-var flashSpeedKey = "slow"; /* 初期値はゆっくり */
+var FLASH_PER_MS = 1500; /* 1個1.5秒固定 */
 var flashNumbers = [], flashSum = 0, flashInput = "";
 var flashPhase = "intro"; /* intro / countdown / showing / answer / result */
 var flashTimers = [];
@@ -1848,14 +1818,13 @@ var flashStreak = 0, flashBest = 0;
       if(typeof saved.streak === "number" && saved.streak >= 0) flashStreak = Math.floor(saved.streak);
       if(typeof saved.best === "number" && saved.best >= 0) flashBest = Math.floor(saved.best);
       if(flashBest < flashStreak) flashBest = flashStreak;
-      if(saved.speed && FLASH_SPEEDS[saved.speed]) flashSpeedKey = saved.speed;
     }
   }catch(e){/* 保存が読めなくても遊べる */}
 })();
 function saveFlashStats(){
   try{
     window.localStorage.setItem(FLASH_STORAGE_KEY,
-      JSON.stringify({streak:flashStreak, best:flashBest, speed:flashSpeedKey}));
+      JSON.stringify({streak:flashStreak, best:flashBest}));
   }catch(e){/* 保存できなくても判定は続ける */}
 }
 function renderFlashStats(){
@@ -1863,17 +1832,6 @@ function renderFlashStats(){
   $("flash-best-pill").textContent = flashBest;
   $("flash-stat-streak").textContent = flashStreak + "回";
   $("flash-stat-best").textContent = flashBest + "回";
-}
-function renderFlashSpeed(){
-  var sp = FLASH_SPEEDS[flashSpeedKey];
-  $("flash-lead").innerHTML =
-    "1〜9の数字が<b>10個</b>、1個<b>" + sp.per + "</b>（合計" + sp.total + "）で次々と出てくるよ。" +
-    "<br>全部足して、合計を答えてね！";
-  Array.prototype.forEach.call(document.querySelectorAll(".flash-speed-btn"), function(btn){
-    var selected = btn.getAttribute("data-flash-speed") === flashSpeedKey;
-    btn.classList.toggle("selected", selected);
-    btn.setAttribute("aria-pressed", selected ? "true" : "false");
-  });
 }
 function stopFlashTimers(){
   flashTimers.forEach(function(id){ clearTimeout(id); });
@@ -1909,7 +1867,6 @@ function openFlash(){
   flashPhase = "intro";
   $("flash-intro-note").hidden = true;
   renderFlashStats();
-  renderFlashSpeed();
   flashPanel("intro");
   show("screen-flash");
 }
@@ -1936,7 +1893,7 @@ function startFlashRound(){
     flashPhase = "showing";
     $("flash-status").textContent = "全部足してね！";
   });
-  var perMs = FLASH_SPEEDS[flashSpeedKey].ms;
+  var perMs = FLASH_PER_MS;
   var showMs = Math.round(perMs * 0.7); /* 表示約7割・空白約3割 */
   flashNumbers.forEach(function(n, i){
     var t = startAt + i * perMs;
@@ -1946,7 +1903,7 @@ function startFlashRound(){
     });
     flashAfter(t + showMs, function(){ setFlashNumber("", false); });
   });
-  /* 最初の数字から、選んだ速度の合計時間で答え入力へ */
+  /* 最初の数字から合計約15秒（1個1.5秒×10個）で答え入力へ */
   flashAfter(startAt + FLASH_COUNT * perMs, showFlashAnswer);
 }
 function renderFlashInput(){
@@ -2015,13 +1972,6 @@ function quitFlash(){
   flashPhase = "intro";
   show("screen-start");
 }
-Array.prototype.forEach.call(document.querySelectorAll(".flash-speed-btn"), function(btn){
-  btn.addEventListener("click", function(){
-    flashSpeedKey = btn.getAttribute("data-flash-speed");
-    saveFlashStats();
-    renderFlashSpeed();
-  });
-});
 $("btn-flash-quit").addEventListener("click", quitFlash);
 $("btn-flash-start").addEventListener("click", startFlashRound);
 $("btn-flash-again").addEventListener("click", startFlashRound);
