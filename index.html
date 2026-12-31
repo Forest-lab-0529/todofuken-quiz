@@ -218,12 +218,12 @@
   .q-text .hl{color:var(--coral-dark);background:linear-gradient(transparent 62%,rgba(255,201,60,.55) 62%);padding:0 2px}
   .speak-row{margin-top:12px}
   .speak-btn{
-    border:2px solid var(--line);background:var(--card-soft);color:var(--ink);
-    border-radius:999px;font-size:15px;font-weight:800;padding:8px 17px;
-    box-shadow:var(--shadow-sm);transition:transform .08s,box-shadow .08s;
+    display:inline-flex;align-items:center;justify-content:center;min-height:54px;
+    border:2.5px solid #f5a623;background:var(--sun);color:#5b4300;
+    border-radius:999px;font-size:17px;font-weight:800;padding:12px 24px;
+    box-shadow:0 3px 0 rgba(0,0,0,.15);transition:transform .08s,box-shadow .08s;
   }
   .speak-btn:active{transform:translateY(2px);box-shadow:none}
-  .feedback .speak-btn{background:var(--card)}
   .shape-box{
     position:relative;
     margin:18px auto 2px;max-width:330px;background:var(--card-soft);
@@ -242,15 +242,23 @@
   .choices.single .choice-btn{min-height:60px}
   .choice-wrap{position:relative;display:flex;min-width:0}
   .choice-wrap .choice-btn{flex:1;width:100%}
-  .choice-btn.has-speak{padding-right:60px}
+  /* 🔊付き選択肢：右端66px×全高が読み上げ専用ゾーン。
+     ここをタップしても回答選択にはならない（誤タップ防止） */
+  .choice-btn.has-speak{padding-left:12px;padding-right:74px;gap:8px;min-height:84px}
+  .choice-btn.has-speak .letter{width:30px;height:30px;font-size:15px}
   .choice-speak-btn{
-    position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:2;
-    width:40px;height:40px;border-radius:50%;border:2px solid var(--line);
-    background:var(--card-soft);color:var(--ink);font-size:18px;line-height:1;
-    display:flex;align-items:center;justify-content:center;padding:0;
-    box-shadow:var(--shadow-sm);
+    position:absolute;right:0;top:0;bottom:0;z-index:2;width:66px;
+    border:none;background:transparent;padding:0;border-radius:0 19px 19px 0;
+    display:flex;align-items:center;justify-content:center;
   }
-  .choice-speak-btn:active{transform:translateY(-50%) scale(.92)}
+  .choice-speak-btn .speak-circle{
+    width:54px;height:54px;border-radius:50%;border:2.5px solid #f5a623;
+    background:var(--sun);font-size:25px;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 0 rgba(0,0,0,.15);
+    transition:transform .08s,box-shadow .08s;
+  }
+  .choice-speak-btn:active .speak-circle{transform:scale(.92);box-shadow:none}
   .choice-btn{
     position:relative;
     display:flex;align-items:center;gap:11px;text-align:left;
@@ -475,7 +483,7 @@
   }
   [hidden]{display:none !important}
   @media (prefers-reduced-motion: reduce){
-    .progress-fill,.choice-btn{transition:none}
+    .progress-fill,.choice-btn,.speak-btn,.choice-speak-btn .speak-circle{transition:none}
     .confetti{display:none}
   }
 </style>
@@ -1677,7 +1685,10 @@ function renderQuestion(){
     $("shape-box").hidden = true;
   }
   var longChoice = q.choices.some(function(c){ return c.label.length > 13; });
-  $("choices").className = "choices" + (longChoice ? " single" : "");
+  /* 🔊付き（英語の選択肢）は1列にして、スピーカーの専用ゾーンと文字の幅を確保する */
+  var anySpeak = currentSubject === "eigo" && speechSupported &&
+    q.choices.some(function(c){ return !!englishSpeechText(c.label); });
+  $("choices").className = "choices" + ((longChoice || anySpeak) ? " single" : "");
   $("choices").innerHTML = q.choices.map(function(c, i){
     var speakText = currentSubject === "eigo" ? englishSpeechText(c.label) : "";
     var canSpeak = !!(speechSupported && speakText);
@@ -1692,7 +1703,7 @@ function renderQuestion(){
     "</button>"+
     (canSpeak
       ? '<button type="button" class="choice-speak-btn" data-i="'+i+'" aria-label="'+
-        esc(c.label)+'を英語で聞く">🔊</button>'
+        esc(c.label)+'を英語で聞く"><span class="speak-circle" aria-hidden="true">🔊</span></button>'
       : "")+
     "</div>";
   }).join("");
