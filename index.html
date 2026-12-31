@@ -95,18 +95,6 @@
   h1 .accent{color:var(--coral)}
   .hero-sub{margin:0;color:var(--ink-soft);font-weight:700;font-size:16px}
 
-  .howto{display:flex;gap:9px;margin:20px 0 22px}
-  .howto div{
-    flex:1;background:var(--card);border:2px solid var(--line);border-radius:16px;
-    padding:12px 6px 10px;text-align:center;box-shadow:var(--shadow-sm);
-  }
-  .howto b{
-    display:flex;align-items:center;justify-content:center;width:27px;height:27px;
-    margin:0 auto 7px;border-radius:50%;background:var(--sun);color:#5b4300;
-    font-size:15px;font-weight:900;
-  }
-  .howto span{font-size:13px;font-weight:800;line-height:1.45;display:block}
-
   .subject-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 6px}
   .subject-btn{
     display:flex;align-items:center;gap:10px;text-align:left;
@@ -126,6 +114,10 @@
   .subject-btn .subject-name{display:block;font-size:20px;white-space:nowrap;font-weight:800;line-height:1.25}
   .subject-btn .subject-desc{display:block;font-size:12.5px;font-weight:700;color:var(--ink-soft);line-height:1.45;margin-top:2px}
   .subject-btn .subject-count{display:block;font-size:12px;font-weight:800;margin-top:4px}
+  .subject-btn .subject-stats{
+    display:block;font-size:11.5px;font-weight:700;color:var(--ink-soft);
+    line-height:1.5;margin-top:5px;
+  }
   .start-btn{
     display:block;width:100%;border:none;border-radius:20px;
     background:linear-gradient(180deg,var(--coral),var(--coral-dark));
@@ -134,8 +126,6 @@
     transition:transform .08s,box-shadow .08s;
   }
   .start-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18),var(--shadow-sm)}
-  .start-note{text-align:center;color:var(--ink-soft);font-weight:700;font-size:13.5px;margin:12px 0 0;line-height:1.7}
-  .credit{text-align:center;color:var(--ink-soft);font-weight:700;font-size:11px;margin:18px 0 0;opacity:.75}
   .install-btn{
     display:flex;align-items:center;justify-content:center;gap:9px;
     margin:18px auto 0;border:2.5px solid var(--line);background:var(--card);
@@ -145,11 +135,6 @@
   }
   .install-btn:active{transform:translateY(2px);box-shadow:none}
   .install-btn svg{width:20px;height:20px;flex:none;color:var(--blue)}
-  .install-hint{
-    text-align:center;color:var(--ink-soft);font-weight:700;font-size:13px;
-    margin:16px 0 0;line-height:1.7;
-  }
-  .install-hint svg{width:15px;height:15px;vertical-align:-2px;color:var(--blue)}
   .update-toast{
     position:fixed;left:16px;right:16px;z-index:60;
     bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -498,28 +483,12 @@
 
     <div class="subject-grid" id="subject-grid"></div>
 
-    <div class="howto" aria-label="遊び方">
-      <div><b>1</b><span>問題を<br>読む</span></div>
-      <div><b>2</b><span>4つの中から<br>答えをタップ</span></div>
-      <div><b>3</b><span>解説を読んで<br>覚える</span></div>
-    </div>
-
-    <p class="start-note">どの教科も15問・4択で、その場で○×と解説が出るよ。<br>フラッシュ暗算は、数字10個（1個1.5秒）を見て合計を答えるよ。<br>問題は毎回ランダムだから、何回でも挑戦できるよ。</p>
-
     <button class="install-btn" id="btn-install" type="button" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3v11M7.5 10 12 14.5 16.5 10"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/>
       </svg>
       ホーム画面に追加する
     </button>
-    <p class="install-hint" id="install-hint" hidden>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 15V4M8 7.5 12 3.5l4 4"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/>
-      </svg>
-      共有ボタンから「ホーム画面に追加」すると、アプリみたいに使えるよ
-    </p>
-
-    <p class="credit">都道府県の輪郭：地球地図日本（国土地理院）／琵琶湖：© OpenStreetMap contributors をもとに作成</p>
   </section>
 
   <!-- ===== クイズ画面 ===== -->
@@ -1270,6 +1239,50 @@ function esc(s){
 var $ = function(id){ return document.getElementById(id); };
 var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/* ================= チャレンジ記録 =================
+   ジャンルごとのチャレンジ回数・満点回数（フラッシュ暗算はクリア回数）を
+   localStorage に保存し、トップページの各タイルに表示する。
+   記録は1回の完了につき1回だけ（結果画面の再表示や申請からの復帰では増えない） */
+var STATS_STORAGE_KEY = "todofuken-quiz-challenge-stats-v1";
+var challengeStats = {};
+(function loadChallengeStats(){
+  try{
+    var saved = JSON.parse(window.localStorage.getItem(STATS_STORAGE_KEY) || "null");
+    if(saved && typeof saved === "object"){
+      Object.keys(saved).forEach(function(id){
+        var s = saved[id];
+        if(s && typeof s.challenges === "number" && typeof s.perfects === "number" &&
+           s.challenges >= 0 && s.perfects >= 0){
+          var challenges = Math.floor(s.challenges);
+          challengeStats[id] = {
+            challenges: challenges,
+            perfects: Math.min(Math.floor(s.perfects), challenges)
+          };
+        }
+      });
+    }
+  }catch(e){/* 保存が読めなくても遊べる */}
+})();
+function challengeStatsHtml(id){
+  var s = challengeStats[id] || {challenges:0, perfects:0};
+  var rate = s.challenges > 0
+    ? Math.round(s.perfects / s.challenges * 100) + "%"
+    : "-";
+  var perfectLabel = id === "flash" ? "クリア" : "満点";
+  return "チャレンジ " + s.challenges + "回<br>" +
+    perfectLabel + " " + s.perfects + "回（" + rate + "）";
+}
+function recordChallenge(id, perfect){
+  var s = challengeStats[id] || (challengeStats[id] = {challenges:0, perfects:0});
+  s.challenges++;
+  if(perfect) s.perfects++;
+  try{
+    window.localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(challengeStats));
+  }catch(e){/* 保存できなくても表示は更新する */}
+  var el = document.querySelector('[data-stats-for="' + id + '"]');
+  if(el) el.innerHTML = challengeStatsHtml(id);
+}
+
 /* ================= スタート画面 ================= */
 (function buildStart(){
   $("subject-grid").innerHTML = SUBJECTS.map(function(s){
@@ -1280,6 +1293,7 @@ var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matche
         '<span class="subject-name">'+esc(s.label)+"</span>"+
         '<span class="subject-desc">'+esc(s.desc)+"</span>"+
         '<span class="subject-count" style="color:'+s.color+'">15問・4択</span>'+
+        '<span class="subject-stats" data-stats-for="'+s.id+'">'+challengeStatsHtml(s.id)+"</span>"+
       "</span>"+
     "</button>";
   }).join("") +
@@ -1289,6 +1303,7 @@ var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matche
         '<span class="subject-name">フラッシュ暗算</span>' +
         '<span class="subject-desc">一桁の数字を次々と見て、全部足すよ</span>' +
         '<span class="subject-count" style="color:#e4572e">10個・1個1.5秒</span>' +
+        '<span class="subject-stats" data-stats-for="flash">'+challengeStatsHtml("flash")+"</span>" +
       "</span>" +
     "</button>";
   Array.prototype.forEach.call($("subject-grid").querySelectorAll(".subject-btn"), function(btn){
@@ -1520,6 +1535,7 @@ function subjectOf(id){
 
 /* ================= ゲーム進行 ================= */
 var quiz = [], idx = 0, score = 0, streak = 0, bestStreak = 0, results = [];
+var resultRecorded = false; /* チャレンジ記録の二重カウント防止 */
 var currentSubject = "pref";
 var bestScores = {};
 
@@ -1639,6 +1655,7 @@ function startQuiz(subjectId){
   if(typeof subjectId === "string") currentSubject = subjectId;
   quiz = currentSubject === "pref" ? buildPrefQuiz() : buildSubjectQuiz(currentSubject);
   idx = 0; score = 0; streak = 0; bestStreak = 0; results = [];
+  resultRecorded = false;
   show("screen-quiz");
   renderQuestion();
 }
@@ -1780,6 +1797,12 @@ function nextQuestion(){
 }
 function showResult(restoredState){
   var subject = subjectOf(currentSubject);
+  if(!restoredState && !resultRecorded){
+    /* 最後まで解き終わって結果が出たときだけ、1回だけ記録する。
+       途中で戻った場合や、申請から戻った復元表示では数えない */
+    resultRecorded = true;
+    recordChallenge(currentSubject, score === 15);
+  }
   if(restoredState){
     /* QuestBoardから戻ってきた復元表示。申請IDは作り直さない */
     claimState = restoredState;
@@ -2013,6 +2036,9 @@ function submitFlashAnswer(){
   }
   var picked = parseInt(flashInput, 10);
   var ok = picked === flashSum;
+  /* 答えを判定したときだけ記録する（flashPhase が answer の間だけ
+     ここに来るので、1回の判定で1回だけ増える） */
+  recordChallenge("flash", ok);
   if(ok){
     flashStreak++;
     if(flashStreak > flashBest) flashBest = flashStreak;
@@ -2142,7 +2168,6 @@ if(!restoreFlashClaimed()) restoreClaimedResult();
    ホーム画面への追加（インストール）と、オフラインでも開けるようにする */
 (function(){
   var installBtn = document.getElementById("btn-install");
-  var installHint = document.getElementById("install-hint");
   var updateToast = document.getElementById("update-toast");
   var updateBtn = document.getElementById("btn-update");
 
@@ -2170,16 +2195,8 @@ if(!restoreFlashClaimed()) restoreClaimedResult();
   });
   window.addEventListener("appinstalled", function(){
     installBtn.hidden = true;
-    installHint.hidden = true;
     deferredPrompt = null;
   });
-
-  /* iPhone / iPad の Safari は beforeinstallprompt がないので、手順を案内する */
-  var ua = window.navigator.userAgent || "";
-  var isIOS = /iPhone|iPad|iPod/.test(ua) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
-  if (isIOS && isSafari && !isStandalone && !isEmbedded) installHint.hidden = false;
 
   /* --- Service Worker --- */
   if (!("serviceWorker" in navigator)) return;
